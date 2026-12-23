@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Góc otome của Foxiary</title>
+<meta name="description" content="10 visual novel otome đã dịch, chơi trên Switch và PC.">
+<meta property="og:title" content="Góc otome của Foxiary">
+<meta property="og:description" content="10 visual novel otome đã dịch, chơi trên Switch và PC.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🦊%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+/* Bố cục: một cảnh visual novel toàn chiều ngang, rồi một trang manga khung xiên. Chỉ có giao diện sáng (giấy và mực). */
+:root{
+  /* 1. gốc */
+  --ink-900:#1d1a4a; --ink-600:#5b578a; --lav-300:#b8b3ff; --lav-500:#8f8df7; --pink-500:#ff5fa8; --pink-700:#c4206f; --paper-0:#fff; --paper-50:#fbf9ff;
+  --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-12:48px; --space-20:80px;
+  /* 2. ý nghĩa */
+  --bg:var(--paper-50); --surface:var(--paper-0); --text:var(--ink-900); --text-soft:var(--ink-600); --line:var(--ink-900); --accent:var(--pink-500); --link:var(--pink-700); --shade:var(--lav-300);
+  --font-display:"Dela Gothic One","Arial Black",sans-serif; --font-body:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  /* 3. thành phần */
+  --panel-line:5px; --panel-gap:12px; --panel-slant:52px; --panel-h:clamp(320px,34vw,470px);
+  --box-bg:rgb(29 26 74 / .88); --box-text:var(--paper-0); --box-line:var(--paper-0);
+  --btn-bg:var(--surface); --btn-line:var(--line); --btn-shadow:4px 5px 0 var(--shade);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:500 1.0625rem/1.65 var(--font-body);-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.25;text-wrap:balance}
+canvas{display:block}
+a{color:var(--link);font-weight:700;text-underline-offset:.2em}
+:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1320px;margin-inline:auto;padding-inline:clamp(16px,3.5vw,48px)}
+
+/* cảnh mở đầu */
+.hero{position:relative;height:clamp(620px,94vh,900px);overflow:hidden;border-bottom:var(--panel-line) solid var(--line);background:#8fd0ff}
+.hero>canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;height:100%;display:flex;flex-direction:column;padding-block:var(--space-6) clamp(20px,4vh,40px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-4)}
+.top b{font:400 1.25rem/1 var(--font-display);color:var(--paper-0);-webkit-text-stroke:6px var(--ink-900);paint-order:stroke fill}
+.top nav{display:flex;gap:var(--space-2)}
+.top a{color:var(--text);background:var(--surface);border:3px solid var(--line);border-radius:999px;padding:6px 16px;text-decoration:none;font-size:.9375rem}
+.top a:hover{background:var(--accent)}
+h1{margin-top:clamp(20px,5vh,56px);word-spacing:.12em;font-size:clamp(2.5rem,6.2vw,5.4rem);line-height:1.16;color:var(--paper-0);-webkit-text-stroke:clamp(9px,1.3vw,18px) var(--ink-900);paint-order:stroke fill;max-width:11em}
+.lede{margin-top:var(--space-6);max-width:25em;font-weight:700;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.5}
+.lede span{background:var(--surface);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:3px 10px}
+.box{margin-top:auto;position:relative;background:var(--box-bg);color:var(--box-text);border:3px solid var(--box-line);outline:var(--panel-line) solid var(--line);border-radius:18px;padding:30px clamp(18px,3vw,40px) 20px}
+.box .name{position:absolute;left:clamp(14px,2.4vw,32px);top:-22px;background:var(--accent);color:var(--ink-900);border:3px solid var(--line);border-radius:999px;padding:3px 20px;font:400 1rem/1.7 var(--font-display)}
+.line{display:flex;white-space:pre;line-height:1.35;font-weight:700;font-size:40px}
+.line span{flex:none;transition:width .55s cubic-bezier(.3,1.7,.5,1)}
+.box .foot{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3) var(--space-8);margin-top:var(--space-3)}
+.box .foot p{font-size:.9375rem;line-height:1.5;max-width:54ch;color:#dcd9ff}
+sakuga-button{flex:none;--sk-soft:var(--lav-500)}
+sakuga-button::part(button){font:400 1.0625rem/1.2 var(--font-display);min-width:9rem}
+
+/* trang manga */
+.work{padding-block:var(--space-20);overflow-x:clip} /* lớp hiệu ứng của bộ lọc rộng hơn nút, không để nó đẩy trang */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-4) var(--space-8);margin-bottom:var(--space-8)}
+h2{font-size:clamp(2rem,4.4vw,3.5rem)}
+.page{display:grid;gap:var(--panel-gap)}
+.strip{display:flex}
+.panel{appearance:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;flex:var(--f,1) 1 0;min-width:0;height:var(--panel-h);background:var(--line);clip-path:var(--clip);transition:opacity .25s,filter .25s}
+.panel+.panel{margin-left:calc(var(--panel-gap) - var(--panel-slant))}
+.panel .art{position:absolute;inset:var(--panel-line);clip-path:var(--clip);overflow:hidden}
+.panel canvas{width:100%;height:100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.panel:hover canvas,.panel:focus-visible canvas{transform:scale(1.07)}
+.strip .panel{--s:var(--panel-slant);--clip:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+.strip .panel:first-child{--clip:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
+.strip .panel:last-child{--clip:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
+.strip:nth-child(even) .panel{--clip:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,var(--s) 100%)}
+.strip:nth-child(even) .panel:first-child{--clip:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,0 100%)}
+.strip:nth-child(even) .panel:last-child{--clip:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
+.cover{display:block;border:4px solid var(--line);border-radius:6px;background:var(--surface);box-shadow:7px 8px 0 rgb(29 26 74 / .55)}
+.panel .cover{position:absolute;top:6%;right:calc(var(--panel-slant) + 14px);height:76%;width:auto;transform:rotate(3deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.strip:nth-child(even) .panel .cover{transform:rotate(-3deg)}
+.strip .panel:last-child .cover{right:26px}
+.strip .panel:hover .cover,.strip .panel:focus-visible .cover{transform:rotate(0) scale(1.05)}
+.cap{position:absolute;left:18px;bottom:18px;max-width:calc(100% - var(--panel-slant) - 40px);background:var(--surface);border:3px solid var(--line);padding:8px 14px 9px}
+.strip:nth-child(even) .panel:not(:first-child) .cap{left:calc(var(--panel-slant) + 14px)}
+.cap strong{display:block;font:400 clamp(.9375rem,1.35vw,1.1875rem)/1.35 var(--font-display)}
+.cap span{font-size:.875rem;font-weight:700;color:var(--text-soft);line-height:1.4}
+.panel:hover .cap,.panel:focus-visible .cap{background:var(--accent)}
+.panel:hover .cap span,.panel:focus-visible .cap span{color:var(--text)}
+.panel:focus-visible{outline:0}.panel:focus-visible .cap{outline:4px solid var(--line);outline-offset:3px}
+.panel.off{opacity:.16;filter:grayscale(1)}
+
+/* hộp chi tiết */
+dialog{width:min(920px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:var(--panel-line) solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:10px 12px 0 var(--lav-500);overflow:auto}
+dialog::backdrop{background:rgb(29 26 74 / .7)}
+dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes drop{from{transform:translateY(-60px) rotate(-2deg) scale(.94)}}
+.sheet{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.stage{position:relative;display:grid;place-items:center;padding:28px;border-right:var(--panel-line) solid var(--line);overflow:hidden;min-height:400px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage .cover{position:relative;max-width:100%;max-height:min(430px,60vh);transform:rotate(-2deg)}
+.info{padding:var(--space-8) clamp(18px,4vw,40px);display:grid;gap:var(--space-4);align-content:center}
+.info h3{font-size:clamp(1.375rem,2.6vw,1.875rem)}
+.info .meta{font-weight:700;color:var(--text-soft)}
+.acts{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-3)}
+.btn{font:700 1rem/1.2 var(--font-body);color:var(--text);background:var(--btn-bg);border:3px solid var(--btn-line);border-radius:14px;padding:12px 22px;text-decoration:none;cursor:pointer;box-shadow:var(--btn-shadow)}
+.btn:hover{background:var(--shade)}.btn.main{background:var(--accent)}.btn.main:hover{background:var(--lav-300)}
+.btn:active{transform:translate(3px,4px);box-shadow:none}
+
+footer{background:var(--ink-900);color:#dcd9ff;padding-block:var(--space-12);font-size:.9375rem}
+footer .wrap{display:grid;gap:var(--space-2)}
+footer p{max-width:80ch}footer a{color:#ffa9d0}
+footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin-bottom:var(--space-3)}
+
+@media (max-width:760px){
+  :root{--panel-h:270px;--panel-slant:0px}
+  .strip{flex-direction:column;gap:var(--panel-gap)}
+  .panel{flex:none;width:100%}.panel+.panel{margin-left:0}
+  .strip:nth-child(even) .panel:not(:first-child) .cap{left:18px}
+  .panel .cover,.strip .panel:last-child .cover{right:20px}
+  .sheet{grid-template-columns:1fr}
+  .stage{min-height:0;padding:20px;border-right:0;border-bottom:var(--panel-line) solid var(--line)}
+  .stage .cover{max-height:25vh}.stage.bare{height:28vh}
+  .box .foot{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas data-scene="hero" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="top"><b>Foxiary</b><nav aria-label="Mục lục"><a href="#du-an">Dự án</a><a href="https://github.com/Foxiary" target="_blank" rel="noopener">GitHub</a></nav></div>
+    <h1>Góc otome của Foxiary</h1>
+    <p class="lede"><span>10 visual novel đã dịch, chơi trên Switch và PC</span></p>
+    <div class="box">
+      <div class="name">Foxiary</div>
+      <div class="line" id="line" role="img" aria-label="Chào mừng bạn ghé thăm!"></div>
+      <div class="foot"><p id="cap" aria-live="polite"></p><sakuga-button id="patch">Vá chữ</sakuga-button></div>
+    </div>
+  </div>
+</header>
+
+<main class="work wrap" id="du-an">
+  <div class="head"><h2>Chọn một câu chuyện</h2><sakuga-segmented id="filter" options="Tất cả,Tiếng Việt,Tiếng Anh"></sakuga-segmented></div>
+  <div class="page" id="page"></div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="sheet">
+    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><img class="cover" id="dlg-c" alt=""></div>
+    <div class="info">
+      <h3 id="dlg-t"></h3><p id="dlg-d"></p>
+      <div class="acts"><a class="btn main" id="dlg-dl" target="_blank" rel="noopener">Tải về</a><button class="btn" id="dlg-x" type="button">Đóng</button></div>
+    </div>
+  </div>
+</dialog>
+
+<footer><div class="wrap">
+  <p class="big">Hẹn gặp ở màn sau!</p>
+  <p>Bản dịch của người hâm mộ, không liên kết với nhà phát hành. Các gói không kèm bản game; người chơi cần có game gốc.</p>
+</div></footer>
+
+<script src="sakuga-vfx/button.js"></script>
+<script src="sakuga-vfx/segmented.js"></script>
+<script src="scenes.js"></script>
+<script>
+(() => {
+  const V = 'Việt hoá', E = 'Anh hoá', $ = id => document.getElementById(id), fx = window.SakugaFX;
+  // mỗi hàng là một dải khung: [cảnh, tỉ lệ rộng, tên, ngôn ngữ, nền tảng, repo, cốt truyện, link thêm]
+  const strips = [[
+    ['hana', 1.35, 'Hana Awase New Moon, Vol. 3', V, 'Switch', 'hana-awase-vi', 'Ở học viện Kasen, những lá bài hoa hanafuda có sức mạnh thật, nhưng chỉ một số ít người gọi được. Năm học viên mạnh nhất được cả trường tôn kính. Một cô gái bước vào thế giới ấy, lấy lời nguyện của mình làm hoa nở. Tập này đi theo Karakurenai và Utsutsu.'],
+    ['reine', 1, 'Reine des Fleurs', V, 'Switch', 'RDF', 'Thế giới sống nhờ Ân sủng của nữ thần, truyền qua từng đời Reine. Sau nhiều đời để trống ngôi, Violette ra đời và chọn bốn hiệp sĩ theo tục lệ. Nhưng họ đã quen sống không có Reine và không chịu mở lòng. Muốn cứu thế giới, cô phải giành được niềm tin của họ.']
+  ], [
+    ['matsu', 1.15, 'Matsurika no Kei -\u2060kEi- Tenmei Iniden', V, 'Switch', 'Matsurika-VI', 'Nơi con người, tiên nhân và thánh thú cùng chung sống, có một ngôi làng ẩn mình giữa vùng hoa matsurika nở. Cô gái của làng hát cho đom đóm nghe và giữ ngọn lửa nối liền sinh mệnh cả tộc. Đến ngày cô trưởng thành, mọi nhân quả cũ bắt đầu khép vòng.', ['Hướng dẫn các ending', 'https://foxiary.github.io/Matsurika-VI/']],
+    ['kami', 1, 'Moshi, Kono Sekai ni Kami-sama ga Iru to Suru Naraba', E, 'Switch', 'Kami-EN', 'Kurumi Haruka nhận được một lá thư do chính mình viết từ bảy năm trước, với những lời cô không hiểu nổi. Bốn bạn nam cùng lớp cũng nhận được thư y hệt. Từ đó họ bị cuốn vào nhiều chuyện lạ, phải đối diện vết thương cũ và nhận ra thế giới này có gì đó không ổn.'],
+    ['mono', .95, 'Monochrome Wizard', V, 'PC', 'Monochrome-Wizard', 'Sắp ra trường mà không có tiền học tiếp, cũng chẳng có việc làm, một cô gái chạy vào rừng để trốn những kẻ bắt nạt. Cô nấp trong một hầm ngục bí ẩn, và phía bên kia là một thế giới hoàn toàn khác, nơi những người đàn ông mặc quân phục đang để mắt tới cô.']
+  ], [
+    ['virche', 1, 'Virche Evermore -\u2060ErroR Salvation-', V, 'Switch', 'VE-ES', 'Trên đảo quốc Arpéchéle phủ đầy hoa bỉ ngạn đen, không ai sống quá 23 tuổi. Người ta chống lại lời nguyền bằng cách chép ký ức sang bản sao của mình. Một cô gái bị gọi là Tử Thần, vì ai thân với cô cũng chết sớm, gặp Người Gác Cái Chết và lần theo sự thật.'],
+    ['side', 1.4, 'Side Kicks! beyond', E, 'Switch', 'SideKicks-EN', 'Ma tuý Ripcord đang lan khắp Sakrada, một thành phố đầy nắng ở California. Cảnh sát lập ra Side Kicks, đội điều tra gồm toàn người có biệt tài: vận động viên, chuyên gia tâm lý tội phạm, hacker, người nhớ mọi thứ từng thấy. Inori được mời vào đội vì cô nhìn thấy tương lai trong mơ.']
+  ], [
+    ['alice', 1, 'Shiro to Kuro no Alice', E, 'Switch', 'Alice-EN', 'Một ngày mưa, nữ sinh Airi bị chàng trai lạ tự xưng là Thỏ Đen đưa sang Thế giới Đen để làm nữ hoàng. Cùng lúc đó, nữ hoàng Luna phải chạy khỏi cuộc đảo chính và lánh sang Thế giới Trắng. Hai cô gái, hai thế giới hoán đổi cho nhau.'],
+    ['cxm', 1, 'Collar×Malice và -\u2060Unlimited-', V, 'Switch', 'CxM-VI', 'Shinjuku chìm trong chuỗi án mạng mang tên X-Day. Một nữ cảnh sát trẻ bị tấn công giữa đêm, tỉnh dậy với chiếc vòng cổ chứa độc có thể kích hoạt từ xa. Để gỡ nó, cô bắt tay với một nhóm cựu cảnh sát đáng ngờ và tự mình phá án.'],
+    ['ul', 1.15, 'UN:LOGICAL', V, 'Switch', 'ul-vi-patch', 'UN:LOGICAL là trò chơi thực tế ảo chỉ dành cho người được mời, nơi xúc giác, vị giác và cả cơn đau đều như thật. Những thiên thần tập sự đáng yêu chờ sẵn để đón người chơi. Nhưng ai vào vì tiền thưởng cũng sớm bị tác dụng phụ của trò chơi đe doạ.']
+  ]];
+  const all = strips.flat();
+  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}</div>`).join('');
+
+  /* ---- vẽ cảnh: chỉ khung đang hiện, 12 hình mỗi giây */
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), seen = new Set();
+  function paint(c, t) {
+    const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+    const d = Math.min(2, devicePixelRatio || 1), pw = Math.round(w * d), ph = Math.round(h * d);
+    if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
+    // cảnh vẽ cho khung rộng ít nhất 560 đơn vị; khung hẹp hơn thì thu nhỏ và cắt bớt phía trên
+    const g = c.getContext('2d'), k = Math.min(ph / 600, pw / (c.dataset.scene === 'hero' ? 420 : 560)), fill = Math.max(k, ph / 600);
+    const W = Math.max(pw / fill, 1), base = c.dataset.scene === 'hero' ? W : Math.max(W, 560);
+    g.setTransform(fill, 0, 0, fill, (pw - base * fill) / 2, 0); g.globalAlpha = 1;
+    // khung có bìa ở bên phải: dời hình chính sang trái để không bị che
+    if (c.parentNode.querySelector('.panel .cover')) { g.translate(-base * .35, 0); return SCENES[c.dataset.scene](g, base * 1.35, t); }
+    SCENES[c.dataset.scene](g, base, t);
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? (seen.add(e.target), paint(e.target, clock())) : seen.delete(e.target); }), { rootMargin: '120px' });
+  const clock = () => calm.matches ? 2 : 2 + Math.floor(performance.now() / 1000 * 12) / 12;
+  document.querySelectorAll('canvas[data-scene]').forEach(c => { paint(c, 2); io.observe(c); });
+  const big = $('dlg').querySelector('canvas');
+  let last = 0;
+  requestAnimationFrame(function loop(ms) {
+    if (!calm.matches && ms - last > 80) { last = ms; const t = clock(); if ($('dlg').open) paint(big, t); else seen.forEach(c => paint(c, t)); }
+    requestAnimationFrame(loop);
+  });
+  addEventListener('resize', () => { document.querySelectorAll('canvas[data-scene]').forEach(c => paint(c, clock())); draw(); });
+
+  /* ---- hộp thoại: bước cố định 0,5em khi chưa vá, bề rộng thật khi đã vá */
+  const TEXT = 'Chào mừng bạn ghé thăm!', line = $('line'), btn = $('patch');
+  const CAP = { false: 'Ối, chữ bị lệch hết rồi! Game Nhật cho mọi chữ Latin cùng một bề rộng, nên tiếng Việt vào là vỡ hàng.', true: 'Khít rồi! Mỗi chữ có bề rộng riêng, đọc từ bảng độ rộng ghi thêm vào font của game.' };
+  let patched = false, widths = [];
+  const place = () => [...line.children].forEach((s, i) => { s.style.width = (patched ? widths[i] : .5) + 'em'; });
+  function draw() {
+    line.style.fontSize = '100px';
+    line.replaceChildren(...[...TEXT].map(c => { const s = document.createElement('span'); s.textContent = c; return s; }));
+    widths = [...line.children].map(s => s.getBoundingClientRect().width / 100);
+    const need = Math.max(widths.reduce((a, b) => a + b, 0), widths.length * .5 + .4);
+    line.style.fontSize = Math.min(60, line.clientWidth / need) + 'px'; place();
+  }
+  const label = () => { $('cap').textContent = CAP[patched]; btn.textContent = patched ? 'Hoàn tác' : 'Vá chữ'; };
+  btn.addEventListener('click', () => {
+    patched = !patched; place(); label();
+    if (!fx || !patched) return;
+    fx.later(260, () => {
+      const c = fx.at(line.lastElementChild, 1, .5), x = Math.min(c.x, innerWidth - 150);
+      fx.lines(c.x + 10, c.y, { dir: 0, n: 6, len: 40, col: '#ffffff' }); fx.puff(c.x + 8, c.y + 14, { size: 12, vx: 40 });
+      fx.sfx('kyu', x + 70, c.y - 26, { size: 120, col: '#ff5fa8', edge: '#ffffff' });
+    });
+  });
+  draw(); label(); document.fonts?.ready.then(draw);
+
+  /* ---- bấm khung tranh */
+  const dlg = $('dlg');
+  function open(p) {
+    const [scene, , name, , , repo, text, extra] = p, img = $('dlg-c'), bare = scene === 'mono';
+    $('dlg-t').textContent = name; $('dlg-d').textContent = text;
+    $('dlg-dl').href = 'https://github.com/Foxiary/' + repo + '/releases';
+    img.hidden = bare; $('stage').classList.toggle('bare', bare);
+    if (!bare) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
+    dlg.querySelector('.extra')?.remove();
+    if (extra) { const a = Object.assign(document.createElement('a'), { className: 'btn extra', href: extra[1], textContent: extra[0], target: '_blank', rel: 'noopener' }); $('dlg-dl').after(a); }
+    big.dataset.scene = scene; dlg.showModal(); paint(big, clock());
+  }
+  let busy = false;
+  $('page').addEventListener('click', e => {
+    const b = e.target.closest('.panel'); if (!b || busy) return;
+    const p = all[b.dataset.i];
+    if (!fx || calm.matches) return open(p);
+    busy = true;
+    const c = fx.at(b), x = e.detail ? e.pageX : c.x, y = e.detail ? e.pageY : c.y;
+    fx.burst(x, y, { r: 90, spikes: 15, life: .5 }); fx.shards(x, y, { n: 9, speed: 260, size: 9, arc: 6.28, grav: 300 });
+    fx.sfx('don', x + 10, y - 70, { size: 150, col: '#ff5fa8', edge: '#ffffff' });
+    setTimeout(() => { busy = false; open(p); }, 420);
+  });
+  $('dlg-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  $('filter').addEventListener('change', e => {
+    const want = [null, V, E][e.detail.index];
+    document.querySelectorAll('.panel').forEach(b => { const off = !!want && all[b.dataset.i][3] !== want; b.classList.toggle('off', off); b.disabled = off; });
+  });
+  document.querySelector('.top a[href="#du-an"]').addEventListener('click', e => { e.preventDefault(); $('du-an').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); });
+  addEventListener('claude:export', e => e.detail?.setRows?.('#page', all.map(p => ({ Game: p[2], 'Ngôn ngữ': p[3], 'Nền tảng': p[4], 'Cốt truyện': p[6], Link: 'https://github.com/Foxiary/' + p[5] + '/releases' }))));
+})();
+</script>
+</body>
+</html>
