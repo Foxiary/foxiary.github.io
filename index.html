@@ -97,9 +97,18 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 .stage{position:relative;display:grid;place-items:center;padding:28px;border-right:var(--panel-line) solid var(--line);overflow:hidden;min-height:400px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .stage .cover{position:relative;max-width:100%;max-height:min(430px,60vh);transform:rotate(-2deg)}
-.info{padding:var(--space-8) clamp(18px,4vw,40px);display:grid;gap:var(--space-4);align-content:center}
+.info{padding:var(--space-8) clamp(18px,4vw,40px);display:grid;gap:var(--space-4);align-content:start}
 .info h3{font-size:clamp(1.375rem,2.6vw,1.875rem)}
 .info .meta{font-weight:700;color:var(--text-soft)}
+.views{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.views button{font:700 .9375rem/1.2 var(--font-body);color:var(--text);background:var(--surface);border:3px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer}
+.views button:hover{background:var(--shade)}
+.views button[aria-pressed=true]{background:var(--ink-900);color:var(--paper-0)}
+#dlg-d{display:grid;gap:var(--space-3)}
+#dlg-d ol{margin:0;padding-left:1.5em;display:grid;gap:var(--space-2);line-height:1.55}
+#dlg-d li::marker{font-weight:800;color:var(--link)}
+#dlg-d code{font:600 .9em/1.5 ui-monospace,Menlo,Consolas,monospace;background:#eceaf8;border-radius:5px;padding:1px 5px;overflow-wrap:anywhere;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#dlg-d .note{font-size:.9375rem;color:var(--text-soft)}
 .acts{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-3)}
 .btn{font:700 1rem/1.2 var(--font-body);color:var(--text);background:var(--btn-bg);border:3px solid var(--btn-line);border-radius:14px;padding:12px 22px;text-decoration:none;cursor:pointer;box-shadow:var(--btn-shadow)}
 .btn:hover{background:var(--shade)}.btn.main{background:var(--accent)}.btn.main:hover{background:var(--lav-300)}
@@ -150,7 +159,9 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   <div class="sheet">
     <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><img class="cover" id="dlg-c" alt=""></div>
     <div class="info">
-      <h3 id="dlg-t"></h3><p id="dlg-d"></p>
+      <h3 id="dlg-t"></h3>
+      <div class="views" id="views" role="group" aria-label="Nội dung"></div>
+      <div id="dlg-d" aria-live="polite"></div>
       <div class="acts"><a class="btn main" id="dlg-dl" target="_blank" rel="noopener">Tải về</a><button class="btn" id="dlg-x" type="button">Đóng</button></div>
     </div>
   </div>
@@ -164,6 +175,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/button.js"></script>
 <script src="sakuga-vfx/segmented.js"></script>
 <script src="scenes.js"></script>
+<script src="guides.js"></script>
 <script>
 (() => {
   const V = 'Việt hoá', E = 'Anh hoá', $ = id => document.getElementById(id), fx = window.SakugaFX;
@@ -244,9 +256,21 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 
   /* ---- bấm khung tranh */
   const dlg = $('dlg');
+  // nút Cốt truyện / Cài trên Switch / Cài trên Ryujinx; nội dung nằm trong guides.js
+  const code = s => s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  function views(scene, text) {
+    const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>`]];
+    const steps = (arr, note, pre) => () => `<p><b>Cần có:</b> ${pre}${g.need}</p><ol>${arr.map(s => `<li>${code(s)}</li>`).join('')}</ol>${note ? `<p class="note">${note}</p>` : ''}`;
+    if (g.sw) list.push(['Cài trên Switch', steps(g.sw, g.swNote, 'Switch chạy Atmosphère. ')]);
+    if (g.ryu) list.push(['Cài trên Ryujinx', steps(g.ryu, g.ryuNote, '')]);
+    if (g.pc) list.push(['Cài trên PC', steps(g.pc, g.pcNote, '')]);
+    const show = i => { $('dlg-d').innerHTML = list[i][1](); [...$('views').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j)); };
+    $('views').replaceChildren(...list.map(([name], i) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name }); b.onclick = () => show(i); return b; }));
+    show(0);
+  }
   function open(p) {
     const [scene, , name, , , repo, text, extra] = p, img = $('dlg-c'), bare = scene === 'mono';
-    $('dlg-t').textContent = name; $('dlg-d').textContent = text;
+    $('dlg-t').textContent = name; views(scene, text);
     $('dlg-dl').href = 'https://github.com/Foxiary/' + repo + '/releases';
     img.hidden = bare; $('stage').classList.toggle('bare', bare);
     if (!bare) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
