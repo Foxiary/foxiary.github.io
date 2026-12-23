@@ -53,7 +53,7 @@ h1{margin-top:clamp(20px,5vh,56px);word-spacing:.12em;font-size:clamp(2.5rem,6.2
 .line{display:flex;white-space:pre;line-height:1.35;font-weight:700;font-size:40px}
 .line span{flex:none;transition:width .55s cubic-bezier(.3,1.7,.5,1)}
 .box .foot{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3) var(--space-8);margin-top:var(--space-3)}
-.box .foot p{font-size:.9375rem;line-height:1.5;max-width:54ch;color:#dcd9ff}
+.box .foot p{min-height:3em;font-size:.9375rem;line-height:1.5;max-width:54ch;color:#dcd9ff}
 sakuga-button{flex:none;--sk-soft:var(--lav-500)}
 sakuga-button::part(button){font:400 1.0625rem/1.2 var(--font-display);min-width:9rem}
 
@@ -211,7 +211,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 
   /* ---- hộp thoại: bước cố định 0,5em khi chưa vá, bề rộng thật khi đã vá */
   const TEXT = 'Chào mừng bạn ghé thăm!', line = $('line'), btn = $('patch');
-  const CAP = { false: 'Ối, chữ bị lệch hết rồi! Game Nhật cho mọi chữ Latin cùng một bề rộng, nên tiếng Việt vào là vỡ hàng.', true: 'Khít rồi! Mỗi chữ có bề rộng riêng, đọc từ bảng độ rộng ghi thêm vào font của game.' };
+  const CAP = { false: 'Ối, chữ bị lệch hết rồi! Game Nhật cho mọi chữ Latin cùng một bề rộng, nên tiếng Việt vào là vỡ hàng.', true: '' };
   let patched = false, widths = [];
   const place = () => [...line.children].forEach((s, i) => { s.style.width = (patched ? widths[i] : .5) + 'em'; });
   function draw() {
