@@ -192,7 +192,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   </form>
   <div class="done" id="sub-ok" tabindex="-1" hidden>
     <h3>Còn một bước nữa!</h3>
-    <p>Bạn mở hộp thư và bấm link xác nhận nhé. Không thấy mail thì xem thử mục spam.</p>
+    <p>Bạn mở hộp thư và bấm link xác nhận nhé. Không thấy mail thì xem thử mục spam. Nếu đã xác nhận từ trước thì bạn không cần làm gì thêm.</p>
     <div class="acts"><a class="btn main sub-dl" target="_blank" rel="noopener">Tải về</a><button class="btn sub-x" type="button">Đóng</button></div>
   </div>
 </dialog>
@@ -352,10 +352,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     $('dlg-dl').addEventListener('click', e => { if (joined()) return; e.preventDefault(); subscribe(e.currentTarget.href); });
     form.addEventListener('submit', async e => {
       e.preventDefault(); $('sub-go').disabled = true; $('sub-e').hidden = true;
-      const data = new URLSearchParams(new FormData(form)); data.set('locale', 'vi');
-      // Brevo ở tên miền khác nên không đọc được câu trả lời, chỉ biết có gửi được hay không
-      try { await fetch(url, { method: 'POST', mode: 'no-cors', body: data }); joined('1'); form.hidden = true; $('sub-ok').hidden = false; $('sub-ok').focus(); }
-      catch { $('sub-e').textContent = 'Chưa gửi được. Bạn kiểm tra mạng rồi thử lại nhé.'; $('sub-e').hidden = false; }
+      try { const r = await fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(form)) }); if (!(await r.json()).ok) throw 0; joined('1'); form.hidden = true; $('sub-ok').hidden = false; $('sub-ok').focus(); }
+      catch { $('sub-e').textContent = 'Chưa gửi được. Bạn kiểm tra lại email và mạng rồi thử lần nữa nhé.'; $('sub-e').hidden = false; }
       $('sub-go').disabled = false;
     });
     sub.addEventListener('click', e => { if (e.target === sub || e.target.closest('.sub-x, .sub-dl')) sub.close(); });
