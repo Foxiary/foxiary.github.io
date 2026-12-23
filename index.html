@@ -45,6 +45,10 @@ a{color:var(--link);font-weight:700;text-underline-offset:.2em}
 .top nav{display:flex;gap:var(--space-2)}
 .top a,.top button{font:700 .9375rem/1.65 var(--font-body);cursor:pointer;color:var(--text);background:var(--surface);border:3px solid var(--line);border-radius:999px;padding:6px 16px;text-decoration:none}
 .top a:hover,.top button:hover{background:var(--accent)}
+.top #bell{display:grid;place-items:center;padding:6px 12px}
+.top #bell svg{transform-origin:50% 10%}
+.top #bell:hover svg{animation:ring .5s}
+@keyframes ring{25%{transform:rotate(16deg)}50%{transform:rotate(-13deg)}75%{transform:rotate(7deg)}}
 h1{margin-top:clamp(20px,5vh,56px);word-spacing:.12em;font-size:clamp(2.5rem,6.2vw,5.4rem);line-height:1.16;color:var(--paper-0);-webkit-text-stroke:clamp(9px,1.3vw,18px) var(--ink-900);paint-order:stroke fill;max-width:11em}
 .lede{margin-top:var(--space-6);max-width:25em;font-weight:700;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.5}
 .lede span{background:var(--surface);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:3px 10px}
@@ -135,7 +139,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 
 @media (max-width:760px){
   :root{--panel-h:270px;--panel-slant:0px}
-  .top nav>*{white-space:nowrap}.top nav:has(#bell:not([hidden])) a:first-child{display:none}
+  .top nav>*{white-space:nowrap}
   .strip{flex-direction:column;gap:var(--panel-gap)}
   .panel{flex:none;width:100%}.panel+.panel{margin-left:0}
   .strip:nth-child(even) .panel:not(:first-child) .cap{left:18px}
@@ -153,7 +157,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <header class="hero">
   <canvas data-scene="hero" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="top"><b>Foxiary</b><nav aria-label="Mục lục"><a href="#du-an">Dự án</a><a href="https://github.com/Foxiary" target="_blank" rel="noopener">GitHub</a><button type="button" id="bell" aria-haspopup="dialog" hidden>Báo bản mới</button></nav></div>
+    <div class="top"><b>Foxiary</b><nav aria-label="Mục lục"><a href="#du-an">Dự án</a><a href="https://github.com/Foxiary" target="_blank" rel="noopener">GitHub</a><button type="button" id="bell" aria-haspopup="dialog" aria-label="Nhận mail khi có bản mới" title="Nhận mail khi có bản mới" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></button></nav></div>
     <h1>Góc otome của Foxiary</h1>
     <p class="lede"><span>10 visual novel đã dịch, chơi trên Switch và PC</span></p>
     <div class="box">
