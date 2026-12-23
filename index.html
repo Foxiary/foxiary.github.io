@@ -350,6 +350,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   /* ---- nhận mail khi có bản mới: nút trên đầu trang và khi bấm Tải về */
   const sub = $('sub'), form = $('sub-f'), url = window.NOTIFY?.form;
   const joined = v => { try { return v ? localStorage.setItem('joined', v) : localStorage.getItem('joined'); } catch { return null; } };
+  // chọn "Chỉ tải về" thì 30 ngày sau mới hỏi lại
+  const skipped = v => { try { return v ? localStorage.setItem('skipped', Date.now()) : Date.now() - localStorage.getItem('skipped') < 30 * 864e5; } catch { return false; } };
   function subscribe(href) {
     form.hidden = false; $('sub-ok').hidden = $('sub-e').hidden = $('sub-a').hidden = true;
     sub.querySelectorAll('.sub-dl').forEach(a => { a.hidden = !href; if (href) a.href = href; });
@@ -359,7 +361,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   if (url) {
     $('bell').hidden = false;
     $('bell').addEventListener('click', () => subscribe());
-    $('dlg-dl').addEventListener('click', e => { if (joined()) return; e.preventDefault(); subscribe(e.currentTarget.href); });
+    $('dlg-dl').addEventListener('click', e => { if (joined() || skipped()) return; e.preventDefault(); subscribe(e.currentTarget.href); });
+    form.querySelector('.sub-dl').addEventListener('click', () => skipped(true));
     form.addEventListener('submit', async e => {
       e.preventDefault(); $('sub-go').disabled = true; $('sub-go').textContent = 'Đang gửi…'; $('sub-e').hidden = true;
       try { const r = await fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(form)) }); if (!(await r.json()).ok) throw 0; joined('1'); form.hidden = true; $('sub-ok').hidden = false; $('sub-ok').focus(); }
