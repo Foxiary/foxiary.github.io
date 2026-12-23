@@ -50,12 +50,12 @@ h1{margin-top:clamp(20px,5vh,56px);word-spacing:.12em;font-size:clamp(2.5rem,6.2
 .lede span{background:var(--surface);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:3px 10px}
 .box{margin-top:auto;position:relative;background:var(--box-bg);color:var(--box-text);border:3px solid var(--box-line);outline:var(--panel-line) solid var(--line);border-radius:18px;padding:30px clamp(18px,3vw,40px) 20px}
 .box .name{position:absolute;left:clamp(14px,2.4vw,32px);top:-22px;background:var(--accent);color:var(--ink-900);border:3px solid var(--line);border-radius:999px;padding:3px 20px;font:400 1rem/1.7 var(--font-display)}
-.line{display:flex;white-space:pre;line-height:1.35;font-weight:700;font-size:40px}
-.line span{flex:none;transition:width .55s cubic-bezier(.3,1.7,.5,1)}
-.box .foot{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3) var(--space-8);margin-top:var(--space-3)}
-.box .foot p{min-height:3em;font-size:.9375rem;line-height:1.5;max-width:54ch;color:#dcd9ff}
+.line{font-weight:700;font-size:clamp(1.25rem,2.7vw,2.125rem);line-height:1.4;min-height:2.8em;text-wrap:balance}
+.line .rest{opacity:0}
+.choices{display:flex;flex-wrap:wrap;gap:14px 18px;margin-top:var(--space-3);min-height:58px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 sakuga-button{flex:none;--sk-soft:var(--lav-500)}
-sakuga-button::part(button){font:400 1.0625rem/1.2 var(--font-display);min-width:9rem}
+sakuga-button::part(button){font:400 1.0625rem/1.2 var(--font-display);min-width:7.5rem}
 
 /* trang manga */
 .work{padding-block:var(--space-20);overflow-x:clip} /* lớp hiệu ứng của bộ lọc rộng hơn nút, không để nó đẩy trang */
@@ -119,7 +119,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   .sheet{grid-template-columns:1fr}
   .stage{min-height:0;padding:20px;border-right:0;border-bottom:var(--panel-line) solid var(--line)}
   .stage .cover{max-height:25vh}.stage.bare{height:28vh}
-  .box .foot{flex-direction:column;align-items:flex-start}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:116px}
+  .choices sakuga-button::part(button){width:100%;min-width:0;font-size:.9375rem;padding-inline:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -133,8 +134,9 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     <p class="lede"><span>10 visual novel đã dịch, chơi trên Switch và PC</span></p>
     <div class="box">
       <div class="name">Foxiary</div>
-      <div class="line" id="line" role="img" aria-label="Chào mừng bạn ghé thăm!"></div>
-      <div class="foot"><p id="cap" aria-live="polite"></p><sakuga-button id="patch">Vá chữ</sakuga-button></div>
+      <p class="line" id="line" aria-hidden="true"></p>
+      <p class="sr" id="say" aria-live="polite"></p>
+      <div class="choices" id="choices" role="group" aria-label="Chọn câu trả lời"></div>
     </div>
   </div>
 </header>
@@ -207,31 +209,38 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     if (!calm.matches && ms - last > 80) { last = ms; const t = clock(); if ($('dlg').open) paint(big, t); else seen.forEach(c => paint(c, t)); }
     requestAnimationFrame(loop);
   });
-  addEventListener('resize', () => { document.querySelectorAll('canvas[data-scene]').forEach(c => paint(c, clock())); draw(); });
+  addEventListener('resize', () => { document.querySelectorAll('canvas[data-scene]').forEach(c => paint(c, clock())); });
 
-  /* ---- hộp thoại: bước cố định 0,5em khi chưa vá, bề rộng thật khi đã vá */
-  const TEXT = 'Chào mừng bạn ghé thăm!', line = $('line'), btn = $('patch');
-  const CAP = { false: 'Ối, chữ bị lệch hết rồi! Game Nhật cho mọi chữ Latin cùng một bề rộng, nên tiếng Việt vào là vỡ hàng.', true: '' };
-  let patched = false, widths = [];
-  const place = () => [...line.children].forEach((s, i) => { s.style.width = (patched ? widths[i] : .5) + 'em'; });
-  function draw() {
-    line.style.fontSize = '100px';
-    line.replaceChildren(...[...TEXT].map(c => { const s = document.createElement('span'); s.textContent = c; return s; }));
-    widths = [...line.children].map(s => s.getBoundingClientRect().width / 100);
-    const need = Math.max(widths.reduce((a, b) => a + b, 0), widths.length * .5 + .4);
-    line.style.fontSize = Math.min(60, line.clientWidth / need) + 'px'; place();
+  /* ---- hộp thoại: cáo hỏi gu truyện, bạn chọn, cáo gợi ý một game */
+  const line = $('line'), choices = $('choices');
+  const MOODS = { 'Phá án': ['cxm', 'side'], 'Kỳ ảo': ['hana', 'matsu', 'reine'], 'Thế giới khác': ['alice', 'mono', 'ul'], 'Bí ẩn': ['virche', 'kami'] };
+  let typing = 0;
+  function say(text) {
+    clearInterval(typing); $('say').textContent = text;
+    const on = document.createElement('span'), rest = Object.assign(document.createElement('span'), { className: 'rest' });
+    line.replaceChildren(on, rest);
+    const from = performance.now(), show = n => { on.textContent = text.slice(0, n); rest.textContent = text.slice(n); };
+    if (calm.matches) return show(text.length);
+    show(0);
+    typing = setInterval(() => { const n = Math.floor((performance.now() - from) / 32); show(n); if (n >= text.length) clearInterval(typing); }, 32);
   }
-  const label = () => { $('cap').textContent = CAP[patched]; btn.textContent = patched ? 'Hoàn tác' : 'Vá chữ'; };
-  btn.addEventListener('click', () => {
-    patched = !patched; place(); label();
-    if (!fx || !patched) return;
-    fx.later(260, () => {
-      const c = fx.at(line.lastElementChild, 1, .5), x = Math.min(c.x, innerWidth - 150);
-      fx.lines(c.x + 10, c.y, { dir: 0, n: 6, len: 40, col: '#ffffff' }); fx.puff(c.x + 8, c.y + 14, { size: 12, vx: 40 });
-      fx.sfx('kyu', x + 70, c.y - 26, { size: 120, col: '#ff5fa8', edge: '#ffffff' });
-    });
-  });
-  draw(); label(); document.fonts?.ready.then(draw);
+  function offer(list) {
+    const back = choices.contains(document.activeElement);
+    choices.replaceChildren(...list.map(([text, go, main]) => {
+      const b = document.createElement('sakuga-button'); b.textContent = text; if (!main) b.setAttribute('variant', 'secondary');
+      // chờ hiệu ứng bấm nổ xong rồi mới đổi câu
+      b.addEventListener('click', () => { if (choices.dataset.busy) return; choices.dataset.busy = 1; setTimeout(() => { delete choices.dataset.busy; go(); }, calm.matches ? 0 : 420); });
+      return b;
+    }));
+    if (back) choices.firstElementChild.shadowRoot?.querySelector('button')?.focus();
+  }
+  function ask(text) { say(text); offer(Object.keys(MOODS).map(m => [m, () => suggest(m, 0)])); }
+  function suggest(mood, i) {
+    const ids = MOODS[mood], p = all.find(q => q[0] === ids[i % ids.length]);
+    say(i ? `Hay là ${p[2]}?` : `${mood} à? Vậy thử ${p[2]} nhé!`);
+    offer([['Xem truyện', () => open(p), true], ['Truyện khác', () => suggest(mood, i + 1)], ['Đổi gu', () => ask('Được thôi! Lần này bạn muốn đọc kiểu gì?')]]);
+  }
+  ask('Chào bạn, mình là cáo Foxiary! Hôm nay bạn muốn đọc truyện kiểu gì?');
 
   /* ---- bấm khung tranh */
   const dlg = $('dlg');
