@@ -115,6 +115,7 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 .acts{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-3)}
 .btn{font:700 1rem/1.2 var(--font-body);color:var(--text);background:var(--btn-bg);border:3px solid var(--btn-line);border-radius:14px;padding:12px 22px;text-decoration:none;cursor:pointer;box-shadow:var(--btn-shadow)}
 .btn:hover{background:var(--shade)}.btn.main{background:var(--accent)}.btn.main:hover{background:var(--lav-300)}
+.btn:disabled{opacity:.6;cursor:progress}
 .btn:active{transform:translate(3px,4px);box-shadow:none}
 
 /* hộp nhận thông báo */
@@ -351,10 +352,10 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     $('bell').addEventListener('click', () => subscribe());
     $('dlg-dl').addEventListener('click', e => { if (joined()) return; e.preventDefault(); subscribe(e.currentTarget.href); });
     form.addEventListener('submit', async e => {
-      e.preventDefault(); $('sub-go').disabled = true; $('sub-e').hidden = true;
+      e.preventDefault(); $('sub-go').disabled = true; $('sub-go').textContent = 'Đang gửi…'; $('sub-e').hidden = true;
       try { const r = await fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(form)) }); if (!(await r.json()).ok) throw 0; joined('1'); form.hidden = true; $('sub-ok').hidden = false; $('sub-ok').focus(); }
       catch { $('sub-e').textContent = 'Chưa gửi được. Bạn kiểm tra lại email và mạng rồi thử lần nữa nhé.'; $('sub-e').hidden = false; }
-      $('sub-go').disabled = false;
+      $('sub-go').disabled = false; $('sub-go').textContent = 'Đăng ký';
     });
     sub.addEventListener('click', e => { if (e.target === sub || e.target.closest('.sub-x, .sub-dl')) sub.close(); });
   }
