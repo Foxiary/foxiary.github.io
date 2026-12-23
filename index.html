@@ -108,6 +108,9 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 #dlg-d ol{margin:0;padding-left:1.5em;display:grid;gap:var(--space-2);line-height:1.55}
 #dlg-d li::marker{font-weight:800;color:var(--link)}
 #dlg-d code{font:600 .9em/1.5 ui-monospace,Menlo,Consolas,monospace;background:#eceaf8;border-radius:5px;padding:1px 5px;overflow-wrap:anywhere;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#dlg-d h4{margin:var(--space-2) 0 0;font:400 1.0625rem/1.3 var(--font-display)}
+#dlg-d .tree{margin:0;background:#eceaf8;border-radius:10px;padding:12px 14px;overflow-x:auto;font:600 .8125rem/1.65 ui-monospace,Menlo,Consolas,monospace}
+#dlg-d .tree i{font-style:normal;color:var(--text-soft)}
 #dlg-d .note{font-size:.9375rem;color:var(--text-soft)}
 .acts{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-3)}
 .btn{font:700 1rem/1.2 var(--font-body);color:var(--text);background:var(--btn-bg);border:3px solid var(--btn-line);border-radius:14px;padding:12px 22px;text-decoration:none;cursor:pointer;box-shadow:var(--btn-shadow)}
@@ -258,10 +261,24 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const dlg = $('dlg');
   // nút Cốt truyện / Cài trên Switch / Cài trên Ryujinx; nội dung nằm trong guides.js
   const code = s => s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // vẽ danh sách đường dẫn thành cây thư mục, gộp các tầng chỉ có một nhánh
+  function tree(paths) {
+    const root = {};
+    for (const p of paths) {
+      const [path, note] = p.split('|'), parts = path.match(/[^/]+\/?/g); let at = root;
+      parts.forEach((s, i) => { at = at[s] ??= {}; if (note && i === parts.length - 1) at['|'] = note; });
+    }
+    const draw = (node, pad) => Object.keys(node).filter(k => k !== '|').map((k, i, all) => {
+      let name = k, next = node[k], end = i === all.length - 1;
+      for (let ks; (ks = Object.keys(next)).length === 1 && ks[0] !== '|' && !ks[0].endsWith('.ips') && !/^[0-9a-f]{16}\/$/i.test(name) && !/^[0-9a-f]{16}\/$/i.test(ks[0]); next = next[ks[0]]) name += ks[0];
+      return `${pad}${end ? '└ ' : '├ '}${name}${next['|'] ? ` <i>(${next['|']})</i>` : ''}\n${draw(next, pad + (end ? '  ' : '│ '))}`;
+    }).join('');
+    return 'sd:/atmosphere/\n' + draw(root, '').trimEnd();
+  }
   function views(scene, text) {
     const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>`]];
     const steps = (arr, note, pre) => () => `<p><b>Cần có:</b> ${pre}${g.need}</p><ol>${arr.map(s => `<li>${code(s)}</li>`).join('')}</ol>${note ? `<p class="note">${note}</p>` : ''}`;
-    if (g.sw) list.push(['Cài trên Switch', steps(g.sw, g.swNote, 'Switch chạy Atmosphère. ')]);
+    if (g.sw) list.push(['Cài trên Switch', () => steps(g.sw, g.swNote, 'Switch chạy Atmosphère. ')() + `<h4>Cài đúng thì thẻ nhớ có</h4><pre class="tree" tabindex="0">${tree(g.chk)}</pre>${g.chkNote ? `<p class="note">${code(g.chkNote)}</p>` : ''}`]);
     if (g.ryu) list.push(['Cài trên Ryujinx', steps(g.ryu, g.ryuNote, '')]);
     if (g.pc) list.push(['Cài trên PC', steps(g.pc, g.pcNote, '')]);
     const show = i => { $('dlg-d').innerHTML = list[i][1](); [...$('views').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j)); };
