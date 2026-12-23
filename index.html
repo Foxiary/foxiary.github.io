@@ -120,7 +120,7 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 
 /* hộp nhận thông báo */
 #sub{width:min(520px,calc(100vw - 32px))}
-#sub form,#sub .done{display:grid;gap:var(--space-4);padding:var(--space-8) clamp(18px,4vw,36px)}
+#sub form,#sub .done,#sub .act{display:grid;gap:var(--space-4);padding:var(--space-8) clamp(18px,4vw,36px)}
 #sub h3{font-size:clamp(1.375rem,2.6vw,1.75rem)}
 #sub label{display:grid;gap:var(--space-2);font-weight:700}
 #sub input[type=email]{font:500 1.0625rem/1.4 var(--font-body);color:var(--text);background:var(--bg);border:3px solid var(--line);border-radius:14px;padding:11px 14px;width:100%}
@@ -182,7 +182,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   </div>
 </dialog>
 
-<dialog id="sub" aria-labelledby="sub-t">
+<dialog id="sub" aria-label="Nhận mail khi có bản mới">
   <form id="sub-f">
     <h3 id="sub-t">Nhận mail khi có bản mới</h3>
     <p>Để lại email, Foxiary sẽ báo cho bạn mỗi khi có bản dịch mới hoặc bản cập nhật.</p>
@@ -195,6 +195,11 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     <h3>Còn một bước nữa!</h3>
     <p>Bạn mở hộp thư và bấm link xác nhận nhé. Không thấy mail thì xem thử mục spam. Nếu đã xác nhận từ trước thì bạn không cần làm gì thêm.</p>
     <div class="acts"><a class="btn main sub-dl" target="_blank" rel="noopener">Tải về</a><button class="btn sub-x" type="button">Đóng</button></div>
+  </div>
+  <div class="act" id="sub-a" tabindex="-1" aria-live="polite" hidden>
+    <h3 id="act-t"></h3>
+    <p id="act-p"></p>
+    <div class="acts"><button class="btn main" id="act-go" type="button"></button><button class="btn sub-x" type="button">Đóng</button></div>
   </div>
 </dialog>
 
@@ -342,7 +347,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const sub = $('sub'), form = $('sub-f'), url = window.NOTIFY?.form;
   const joined = v => { try { return v ? localStorage.setItem('joined', v) : localStorage.getItem('joined'); } catch { return null; } };
   function subscribe(href) {
-    form.hidden = false; $('sub-ok').hidden = $('sub-e').hidden = true;
+    form.hidden = false; $('sub-ok').hidden = $('sub-e').hidden = $('sub-a').hidden = true;
     sub.querySelectorAll('.sub-dl').forEach(a => { a.hidden = !href; if (href) a.href = href; });
     form.querySelector('.sub-x').hidden = !!href;
     sub.showModal();
@@ -357,6 +362,27 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       catch { $('sub-e').textContent = 'Chưa gửi được. Bạn kiểm tra lại email và mạng rồi thử lần nữa nhé.'; $('sub-e').hidden = false; }
       $('sub-go').disabled = false; $('sub-go').textContent = 'Đăng ký';
     });
+    // link trong mail: #xacnhan=mã hoặc #huy=mã. Phải bấm nút, vì có hộp thư tự mở sẵn link
+    const act = (t, p, go) => { $('act-t').textContent = t; $('act-p').textContent = p; $('act-go').hidden = !go; $('act-go').textContent = go || ''; };
+    const fromMail = () => {
+      const [, viec, ma] = location.hash.match(/^#(xacnhan|huy)=([\w-]+)$/) || []; if (!viec) return;
+      const huy = viec === 'huy', nut = huy ? 'Huỷ đăng ký' : 'Xác nhận';
+      act(huy ? 'Huỷ nhận mail?' : 'Xác nhận đăng ký', huy ? 'Bạn sẽ không nhận thông báo bản mới nữa.' : 'Bấm nút để nhận mail khi có bản mới.', nut);
+      form.hidden = $('sub-ok').hidden = true; $('sub-a').hidden = $('act-go').disabled = false;
+      $('act-go').onclick = async () => {
+        $('act-go').disabled = true; $('act-go').textContent = 'Đang gửi…';
+        try {
+          const { ok } = await (await fetch(url, { method: 'POST', body: new URLSearchParams({ viec, ma }) })).json();
+          history.replaceState(null, '', location.pathname);
+          if (!ok) act('Link này không còn dùng được', 'Có thể bạn đã huỷ đăng ký rồi.');
+          else if (huy) { try { localStorage.removeItem('joined'); } catch {} act('Đã huỷ đăng ký', 'Email của bạn đã được xoá khỏi danh sách.'); }
+          else { joined('1'); act('Xong rồi!', 'Foxiary sẽ báo cho bạn khi có bản mới.'); }
+          $('sub-a').focus();
+        } catch { act('Chưa gửi được', 'Bạn kiểm tra mạng rồi thử lại nhé.', nut); $('act-go').disabled = false; }
+      };
+      if (!sub.open) sub.showModal();
+    };
+    addEventListener('hashchange', fromMail); fromMail();
     sub.addEventListener('click', e => { if (e.target === sub || e.target.closest('.sub-x, .sub-dl')) sub.close(); });
   }
 
