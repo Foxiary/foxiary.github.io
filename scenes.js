@@ -116,7 +116,6 @@ window.SCENES = (() => {
     virche(g, W, t) { drift(g, W, t, 14, 29, petal('#17112e', '#ff86a8')); },
     alice(g, W, t) { drift(g, W, t, 12, 83, (k, i) => { const p = path('M-15-21H15V21H-15Z'); cel(k, p, i % 2 ? '#fff' : '#1b1830', null, 0, 0, 2); k.fillStyle = i % 2 ? '#ff5fa8' : '#fff'; k.fill(path('M0 10C-14-2-8-12 0-5C8-12 14-2 0 10Z')); }, -20, 26); },
     side(g, W, t) {
-      g.save(); g.globalAlpha = .28; g.fillStyle = '#fff6c4'; g.translate(W * .7, 460); g.rotate(Math.sin(t * .7) * .3 - .15); g.beginPath(); g.moveTo(-6, 0); g.lineTo(-80, -560); g.lineTo(80, -560); g.lineTo(6, 0); g.fill(); g.restore();
       const r = rng(77); for (let i = 0; i < 24; i++) { const v = 260 + r() * 500, l = 90 + r() * 260, y = 500 + r() * 90, d = i % 2 ? 1 : -1; g.fillStyle = d > 0 ? '#ff4f7d' : '#ffe9a8'; g.fillRect(mod(r() * W + d * t * v, W + l) - l, y, l, 3 + r() * 4); }
     },
     cxm(g, W, t) {
@@ -205,6 +204,8 @@ window.SCENES = (() => {
     side(g, W, t) {
       sky(g, W, '#101648', '#2f2f8f', '#8a4fc0', '#ff8fb0'); stars(g, W, 40, 8, t); g.save(); g.translate(W * .45, 130); g.rotate(-.4); g.fillStyle = '#fff3c9'; g.fill(path('M0-62A62 62 0 1 0 0 62A74 74 0 0 1 0-62Z')); g.restore();
       skyline(g, W, 450, 71, '#5a46b0', null, 120, 270); skyline(g, W, 470, 72, '#231f63', ['#ffe08a', '#ff9fc4', '#8fe3ff'], 70, 250);
+      // đèn rọi: chỉ quét ở khoảng trống bên trái ảnh bìa
+      g.save(); g.globalAlpha = .28; g.fillStyle = '#fff6c4'; g.translate(W - 430, 460); g.rotate(Math.sin(t * .7) * .18 - .12); g.beginPath(); g.moveTo(-6, 0); g.lineTo(-80, -560); g.lineTo(80, -560); g.lineTo(6, 0); g.fill(); g.restore();
       g.fillStyle = '#141238'; g.fillRect(0, 478, W, 122); g.fillStyle = '#3d3a86'; g.fillRect(0, 478, W, 8);
     },
     alice(g, W, t) {
