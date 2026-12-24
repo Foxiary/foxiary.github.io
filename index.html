@@ -83,6 +83,15 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .strip:nth-child(even) .panel .cover{transform:rotate(-3deg)}
 .strip .panel:last-child .cover{right:26px}
 .strip .panel:hover .cover,.strip .panel:focus-visible .cover{transform:rotate(0) scale(1.05)}
+.panel .fan{position:absolute;top:6%;height:76%;left:22px;right:calc(var(--panel-slant) + 18px);display:flex}
+.fan span{flex:1 1 0;min-width:0;height:100%}.fan span:last-child{flex:none}
+.strip .panel .fan .cover{position:relative;inset:auto;height:100%;max-width:none}
+.strip .panel .fan span:nth-child(odd) .cover{transform:rotate(-2deg)}
+.strip .panel:is(:hover,:focus-visible) .fan .cover{transform:translateY(-6px)}
+.four{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:300px}.four .cover{width:100%;transform:none;box-shadow:4px 5px 0 rgb(29 26 74 / .55)}
+.vols{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.vols li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--space-4);border:3px solid var(--line);border-radius:12px;padding:7px 13px}
+.vols .no{border-style:dashed;color:var(--text-soft)}
 .cap{position:absolute;left:18px;bottom:18px;max-width:calc(100% - var(--panel-slant) - 40px);background:var(--surface);border:3px solid var(--line);padding:8px 14px 9px}
 .strip:nth-child(even) .panel:not(:first-child) .cap{left:calc(var(--panel-slant) + 14px)}
 .cap strong{display:block;font:400 clamp(.9375rem,1.35vw,1.1875rem)/1.35 var(--font-display)}
@@ -146,7 +155,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   .panel .cover,.strip .panel:last-child .cover{right:20px}
   .sheet{grid-template-columns:1fr}
   .stage{min-height:0;padding:20px;border-right:0;border-bottom:var(--panel-line) solid var(--line)}
-  .stage .cover{max-height:25vh}.stage.bare{height:28vh}
+  .stage .cover{max-height:25vh}.four{grid-template-columns:repeat(4,1fr);gap:8px;max-width:100%}.stage.bare{height:28vh}
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:116px}
   .choices sakuga-button::part(button){width:100%;min-width:0;font-size:.9375rem;padding-inline:8px}
 }
@@ -176,7 +185,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 
 <dialog id="dlg" aria-labelledby="dlg-t">
   <div class="sheet">
-    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><img class="cover" id="dlg-c" alt=""></div>
+    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><img class="cover" id="dlg-c" alt=""><div class="four" id="dlg-4" role="img" aria-label="Bìa 4 vol Hana Awase New Moon" hidden></div></div>
     <div class="info">
       <h3 id="dlg-t"></h3>
       <div class="views" id="views" role="group" aria-label="Nội dung"></div>
@@ -215,14 +224,14 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/button.js"></script>
 <script src="sakuga-vfx/segmented.js"></script>
 <script src="scenes.js?v=2"></script>
-<script src="guides.js"></script>
+<script src="guides.js?v=2"></script>
 <script src="notify.js"></script>
 <script>
 (() => {
   const V = 'Việt hoá', E = 'Anh hoá', $ = id => document.getElementById(id), fx = window.SakugaFX;
   // mỗi hàng là một dải khung: [cảnh, tỉ lệ rộng, tên, ngôn ngữ, nền tảng, repo, cốt truyện, link thêm]
   const strips = [[
-    ['hana', 1.35, 'Hana Awase New Moon, Vol. 3', V, 'Switch', 'hana-awase-vi', 'Ở học viện Kasen, những lá bài hoa hanafuda có sức mạnh thật, nhưng chỉ một số ít người gọi được. Năm học viên mạnh nhất được cả trường tôn kính. Một cô gái bước vào thế giới ấy, lấy lời nguyện của mình làm hoa nở. Tập này đi theo Karakurenai và Utsutsu.'],
+    ['hana', 1.35, 'Hana Awase New Moon', V, 'Switch, Vol. 2 và Vol. 3', 'hana-awase-vi', 'Ở học viện Kasen, những lá bài hoa hanafuda có sức mạnh thật, nhưng chỉ một số ít người gọi được. Năm học viên mạnh nhất được cả trường tôn kính. Một cô gái bước vào thế giới ấy, lấy lời nguyện của mình làm hoa nở. Mỗi vol kể một hướng đi khác của câu chuyện.'],
     ['reine', 1, 'Reine des Fleurs', V, 'Switch', 'RDF', 'Thế giới sống nhờ Ân sủng của nữ thần, truyền qua từng đời Reine. Sau nhiều đời để trống ngôi, Violette ra đời và chọn bốn hiệp sĩ theo tục lệ. Nhưng họ đã quen sống không có Reine và không chịu mở lòng. Muốn cứu thế giới, cô phải giành được niềm tin của họ.']
   ], [
     ['matsu', 1.15, 'Matsurika no Kei -\u2060kEi- Tenmei Iniden', V, 'Switch', 'Matsurika-VI', 'Nơi con người, tiên nhân và thánh thú cùng chung sống, có một ngôi làng ẩn mình giữa vùng hoa matsurika nở. Cô gái của làng hát cho đom đóm nghe và giữ ngọn lửa nối liền sinh mệnh cả tộc. Đến ngày cô trưởng thành, mọi nhân quả cũ bắt đầu khép vòng.', ['Hướng dẫn các ending', 'https://foxiary.github.io/Matsurika-VI/']],
@@ -237,7 +246,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     ['ul', 1.15, 'UN:LOGICAL', V, 'Switch', 'ul-vi-patch', 'UN:LOGICAL là trò chơi thực tế ảo chỉ dành cho người được mời, nơi xúc giác, vị giác và cả cơn đau đều như thật. Những thiên thần tập sự đáng yêu chờ sẵn để đón người chơi. Nhưng ai vào vì tiền thưởng cũng sớm bị tác dụng phụ của trò chơi đe doạ.']
   ]];
   const all = strips.flat();
-  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}</div>`).join('');
+  const four = () => [1, 2, 3, 4].map(n => `<span><img class="cover" src="covers/hana${n}.jpg" alt=""></span>`).join(''); // Hana Awase: 4 vol chung một ô
+  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : p[0] === 'hana' ? `<span class="fan">${four()}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}</div>`).join('');
 
   /* ---- vẽ cảnh: chỉ khung đang hiện, 12 hình mỗi giây */
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), seen = new Set();
@@ -314,7 +324,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     return 'sd:/atmosphere/\n' + draw(root, '').trimEnd();
   }
   function views(scene, text) {
-    const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>`]];
+    const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>${g.vols ? `<ul class="vols">${g.vols.map(([v, s]) => `<li${s ? '' : ' class="no"'}><b>${v}</b><span>${s || 'Chưa có bản dịch'}</span></li>`).join('')}</ul>` : ''}`]];
     const steps = (arr, note, pre) => () => `<p><b>Cần có:</b> ${pre}${g.need}</p><ol>${arr.map(s => `<li>${code(s)}</li>`).join('')}</ol>${note ? `<p class="note">${note}</p>` : ''}`;
     if (g.sw) list.push(['Cài trên Switch', () => steps(g.sw, g.swNote, 'Switch chạy Atmosphère. ')() + `<h4>Cài đúng thì thẻ nhớ có</h4><pre class="tree" tabindex="0">${tree(g.chk)}</pre>${g.chkNote ? `<p class="note">${code(g.chkNote)}</p>` : ''}`]);
     if (g.ryu) list.push(['Cài trên Ryujinx', steps(g.ryu, g.ryuNote, '')]);
@@ -324,11 +334,11 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     show(0);
   }
   function open(p) {
-    const [scene, , name, , , repo, text, extra] = p, img = $('dlg-c'), bare = scene === 'mono';
+    const [scene, , name, , , repo, text, extra] = p, img = $('dlg-c'), bare = scene === 'mono', many = scene === 'hana';
     $('dlg-t').textContent = name; views(scene, text);
     $('dlg-dl').href = 'https://github.com/Foxiary/' + repo + '/releases';
-    img.hidden = bare; $('stage').classList.toggle('bare', bare);
-    if (!bare) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
+    img.hidden = bare || many; $('dlg-4').hidden = !many; $('dlg-4').innerHTML = many ? four() : ''; $('stage').classList.toggle('bare', bare);
+    if (!bare && !many) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
     dlg.querySelector('.extra')?.remove();
     if (extra) { const a = Object.assign(document.createElement('a'), { className: 'btn extra', href: extra[1], textContent: extra[0], target: '_blank', rel: 'noopener' }); $('dlg-dl').after(a); }
     big.dataset.scene = scene; dlg.showModal(); paint(big, clock());

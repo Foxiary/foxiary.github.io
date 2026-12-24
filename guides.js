@@ -6,10 +6,11 @@ window.GUIDES = (() => {
   const merge = 'Giải nén, chép thư mục `atmosphere` vào ' + SD + ', chọn gộp và ghi đè.';
   const mods = 'Trong Ryujinx, bấm chuột phải vào game, chọn Open Mods Directory.';
   return {
-    hana: { need: 'Bản game v0 (1.0.0).',
+    hana: { need: 'Bản game v0 (1.0.0). Mỗi vol là một game riêng, tải file zip đúng vol của bạn.',
+      vols: [['Vol. 1 Mizuchi', ''], ['Vol. 2 Himeutsugi', 'Đã có, còn 771 câu tiếng Anh'], ['Vol. 3 Karakurenai và Utsutsu', 'Đã có'], ['Vol. 4 Iroha', '']],
       sw: [merge, 'Mở game. Lần đầu, chọn Tiếng Việt ở màn Language Select.', 'Đã có save thì vào CONFIG > TEXT > Language, chọn Tiếng Việt.'],
-      chk: ['contents/0100380019CD0000/exefs/main', 'contents/0100380019CD0000/romfs/script_text.mrg', 'contents/0100380019CD0000/romfs/vi_pac.hed', 'contents/0100380019CD0000/romfs/vi_pac.mrg', 'contents/0100380019CD0000/romfs/vn_font.ttf'],
-      ryu: [mods, 'Tạo thư mục `Vietnamese` trong đó.', 'Giải nén, mở `atmosphere/contents/0100380019CD0000`, chép hai thư mục `exefs` và `romfs` vào `Vietnamese`.', 'Mở game, chọn Tiếng Việt ở màn Language Select hoặc trong CONFIG > TEXT > Language.'] },
+      chk: [['01008D8019CCE000', 'Vol. 2'], ['0100380019CD0000', 'Vol. 3']].flatMap(([id, vol]) => [`contents/${id}/|${vol}`, ...['exefs/main', 'romfs/script_text.mrg', 'romfs/vi_pac.hed', 'romfs/vi_pac.mrg', 'romfs/vn_font.ttf'].map(f => `contents/${id}/${f}`)]),
+      ryu: [mods, 'Tạo thư mục `Vietnamese` trong đó.', 'Giải nén, mở `atmosphere/contents/01008D8019CCE000` (Vol. 2) hoặc `atmosphere/contents/0100380019CD0000` (Vol. 3), chép hai thư mục `exefs` và `romfs` vào `Vietnamese`.', 'Mở game, chọn Tiếng Việt ở màn Language Select hoặc trong CONFIG > TEXT > Language.'] },
     reine: { need: 'Bản Nhật v0. Nếu game đã cài bản cập nhật thì gỡ bản cập nhật.',
       sw: [merge, 'Khởi động vào Atmosphère rồi mở game.'],
       chk: ['contents/0100B5800C0E4000/exefs/main', 'contents/0100B5800C0E4000/romfs/CONTENTS/STORY.cpk', 'contents/0100B5800C0E4000/romfs/CONTENTS/SYSTEM.cpk', 'exefs_patches/RDF_VN/61C457E16F9C0CCE8AE244B97946637D00000000.ips'],
