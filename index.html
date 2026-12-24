@@ -85,6 +85,7 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .strip .panel:last-child .cover{right:26px}
 .strip .panel:hover .cover,.strip .panel:focus-visible .cover{transform:rotate(0) scale(1.05)}
 .panel .fan{position:absolute;top:6%;height:76%;left:22px;right:calc(var(--panel-slant) + 18px);display:flex}
+.panel .fan.n2{left:26%}
 .fan span{flex:1 1 0;min-width:0;height:100%}.fan span:last-child{flex:none}
 .strip .panel .fan .cover{position:relative;inset:auto;height:100%;max-width:none}
 .strip .panel .fan span:nth-child(odd) .cover{transform:rotate(-2deg)}
@@ -156,7 +157,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   .panel .cover,.strip .panel:last-child .cover{right:20px}
   .sheet{grid-template-columns:1fr}
   .stage{min-height:0;padding:20px;border-right:0;border-bottom:var(--panel-line) solid var(--line)}
-  .stage .cover{max-height:25vh}.four{grid-template-columns:repeat(4,1fr);gap:8px;max-width:100%}.stage.bare{height:28vh}
+  .stage .cover{max-height:25vh}.four:not([hidden]){display:flex;justify-content:center;gap:8px;width:100%;max-width:100%}.four span{width:calc(25% - 6px)}.stage.bare{height:28vh}
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:116px}
   .choices sakuga-button::part(button){width:100%;min-width:0;font-size:.9375rem;padding-inline:8px}
 }
@@ -186,7 +187,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 
 <dialog id="dlg" aria-labelledby="dlg-t">
   <div class="sheet">
-    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><img class="cover" id="dlg-c" alt=""><div class="four" id="dlg-4" role="img" aria-label="Bìa 4 vol Hana Awase New Moon" hidden></div><canvas class="front" aria-hidden="true"></canvas></div>
+    <div class="stage" id="stage"><canvas aria-hidden="true"></canvas><img class="cover" id="dlg-c" alt=""><div class="four" id="dlg-4" role="img" hidden></div><canvas class="front" aria-hidden="true"></canvas></div>
     <div class="info">
       <h3 id="dlg-t"></h3>
       <div class="views" id="views" role="group" aria-label="Nội dung"></div>
@@ -225,7 +226,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/button.js"></script>
 <script src="sakuga-vfx/segmented.js"></script>
 <script src="scenes.js?v=4"></script>
-<script src="guides.js?v=3"></script>
+<script src="guides.js?v=4"></script>
 <script src="notify.js"></script>
 <script>
 (() => {
@@ -239,7 +240,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     ['kami', 1, 'Moshi, Kono Sekai ni Kami-sama ga Iru to Suru Naraba', E, 'Switch', 'Kami-EN', 'Kurumi Haruka nhận được một lá thư do chính mình viết từ bảy năm trước, với những lời cô không hiểu nổi. Bốn bạn nam cùng lớp cũng nhận được thư y hệt. Từ đó họ bị cuốn vào nhiều chuyện lạ, phải đối diện vết thương cũ và nhận ra thế giới này có gì đó không ổn.'],
     ['mono', .95, 'Monochrome Wizard', V, 'PC', 'Monochrome-Wizard', 'Sắp ra trường mà không có tiền học tiếp, cũng chẳng có việc làm, một cô gái chạy vào rừng để trốn những kẻ bắt nạt. Cô nấp trong một hầm ngục bí ẩn, và phía bên kia là một thế giới hoàn toàn khác, nơi những người đàn ông mặc quân phục đang để mắt tới cô.']
   ], [
-    ['virche', 1, 'Virche Evermore -\u2060ErroR Salvation-', V, 'Switch', 'VE-ES', 'Trên đảo quốc Arpéchéle phủ đầy hoa bỉ ngạn đen, không ai sống quá 23 tuổi. Người ta chống lại lời nguyền bằng cách chép ký ức sang bản sao của mình. Một cô gái bị gọi là Tử Thần, vì ai thân với cô cũng chết sớm, gặp Người Gác Cái Chết và lần theo sự thật.'],
+    ['virche', 1, 'Virche Evermore', V, 'Switch, -\u2060ErroR Salvation-', 'VE-ES', 'Trên đảo quốc Arpéchéle phủ đầy hoa bỉ ngạn đen, không ai sống quá 23 tuổi. Người ta chống lại lời nguyền bằng cách chép ký ức sang bản sao của mình. Một cô gái bị gọi là Tử Thần, vì ai thân với cô cũng chết sớm, gặp Người Gác Cái Chết và lần theo sự thật. -\u2060EpiC:Lycoris- là fandisc, kể thêm sau câu chuyện chính.'],
     ['side', 1.4, 'Side Kicks! beyond', E, 'Switch', 'SideKicks-EN', 'Ma tuý Ripcord đang lan khắp Sakrada, một thành phố đầy nắng ở California. Cảnh sát lập ra Side Kicks, đội điều tra gồm toàn người có biệt tài: vận động viên, chuyên gia tâm lý tội phạm, hacker, người nhớ mọi thứ từng thấy. Inori được mời vào đội vì cô nhìn thấy tương lai trong mơ.']
   ], [
     ['alice', 1, 'Shiro to Kuro no Alice', E, 'Switch', 'Alice-EN', 'Một ngày mưa, nữ sinh Airi bị chàng trai lạ tự xưng là Thỏ Đen đưa sang Thế giới Đen để làm nữ hoàng. Cùng lúc đó, nữ hoàng Luna phải chạy khỏi cuộc đảo chính và lánh sang Thế giới Trắng. Hai cô gái, hai thế giới hoán đổi cho nhau.'],
@@ -247,8 +248,9 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     ['ul', 1.15, 'UN:LOGICAL', V, 'Switch', 'ul-vi-patch', 'UN:LOGICAL là trò chơi thực tế ảo chỉ dành cho người được mời, nơi xúc giác, vị giác và cả cơn đau đều như thật. Những thiên thần tập sự đáng yêu chờ sẵn để đón người chơi. Nhưng ai vào vì tiền thưởng cũng sớm bị tác dụng phụ của trò chơi đe doạ.']
   ]];
   const all = strips.flat();
-  const four = () => [1, 2, 3, 4].map(n => `<span><img class="cover" src="covers/hana${n}.jpg" alt=""></span>`).join(''); // Hana Awase: 4 vol chung một ô
-  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : p[0] === 'hana' ? `<span class="fan">${four()}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}</div>`).join('');
+  const SETS = { hana: ['hana1', 'hana2', 'hana3', 'hana4'], virche: ['virche', 'virche2'] }; // nhiều game chung một ô
+  const covers = s => SETS[s].map(n => `<span><img class="cover" src="covers/${n}.jpg" alt=""></span>`).join('');
+  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}</div>`).join('');
 
   /* ---- vẽ cảnh: chỉ khung đang hiện, 12 hình mỗi giây */
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), seen = new Set();
@@ -327,7 +329,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     return 'sd:/atmosphere/\n' + draw(root, '').trimEnd();
   }
   function views(scene, text) {
-    const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>${g.vols ? `<ul class="vols">${g.vols.map(([v, s]) => `<li${s ? '' : ' class="no"'}><b>${v}</b><span>${s || 'Chưa có bản dịch'}</span></li>`).join('')}</ul>` : ''}`]];
+    const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>${g.vols ? `<ul class="vols">${g.vols.map(([v, s]) => `<li${s && s !== 'Đang dịch' ? '' : ' class="no"'}><b>${v}</b><span>${s || 'Chưa có bản dịch'}</span></li>`).join('')}</ul>` : ''}`]];
     const steps = (arr, note, pre) => () => `<p><b>Cần có:</b> ${pre}${g.need}</p><ol>${arr.map(s => `<li>${code(s)}</li>`).join('')}</ol>${note ? `<p class="note">${note}</p>` : ''}`;
     if (g.sw) list.push(['Cài trên Switch', () => steps(g.sw, g.swNote, 'Switch chạy Atmosphère. ')() + `<h4>Cài đúng thì thẻ nhớ có</h4><pre class="tree" tabindex="0">${tree(g.chk)}</pre>${g.chkNote ? `<p class="note">${code(g.chkNote)}</p>` : ''}`]);
     if (g.ryu) list.push(['Cài trên Ryujinx', steps(g.ryu, g.ryuNote, '')]);
@@ -337,10 +339,10 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     show(0);
   }
   function open(p) {
-    const [scene, , name, , , repo, text, extra] = p, img = $('dlg-c'), bare = scene === 'mono', many = scene === 'hana';
+    const [scene, , name, , , repo, text, extra] = p, img = $('dlg-c'), bare = scene === 'mono', many = !!SETS[scene];
     $('dlg-t').textContent = name; views(scene, text);
     $('dlg-dl').href = 'https://github.com/Foxiary/' + repo + '/releases';
-    img.hidden = bare || many; $('dlg-4').hidden = !many; $('dlg-4').innerHTML = many ? four() : ''; $('stage').classList.toggle('bare', bare);
+    img.hidden = bare || many; $('dlg-4').hidden = !many; $('dlg-4').innerHTML = many ? covers(scene) : ''; $('dlg-4').setAttribute('aria-label', 'Bìa các bản ' + name); $('stage').classList.toggle('bare', bare);
     if (!bare && !many) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
     dlg.querySelector('.extra')?.remove();
     if (extra) { const a = Object.assign(document.createElement('a'), { className: 'btn extra', href: extra[1], textContent: extra[0], target: '_blank', rel: 'noopener' }); $('dlg-dl').after(a); }
