@@ -130,15 +130,6 @@ window.SCENES = (() => {
     hana(g, W, t) {
       sky(g, W, '#3a0f3f', '#8c1d4f', '#e2553f');
       disc(g, W * .5, 250, 205, '#ffdf9e'); disc(g, W * .5 - 10, 242, 186, '#fff0c4');
-      const card = (x, y, rot, draw) => {
-        g.save(); g.translate(x, y + Math.sin(t * 1.3 + x) * 7); g.rotate(rot);
-        const p = new Path2D(); p.roundRect(-82, -130, 164, 260, 14); g.fillStyle = 'rgba(29,10,40,.35)'; g.save(); g.translate(12, 14); g.fill(p); g.restore();
-        cel(g, p, INK, null, 0, 0, 3); g.beginPath(); g.rect(-70, -118, 140, 236); g.clip(); draw(); g.restore();
-      };
-      const cx = W / 2;
-      card(cx - 168, 290, -.2, () => { g.fillStyle = '#fff3dc'; g.fillRect(-90, -130, 180, 260); g.strokeStyle = '#5b3a2a'; g.lineWidth = 9; g.beginPath(); g.moveTo(-80, 90); g.quadraticCurveTo(-10, 20, 80, -90); g.stroke(); [[-38, 48, 34], [12, 4, 40], [44, -62, 32], [-34, -48, 28]].forEach(([a, b, r], i) => flower(g, a, b, r, 5, i, '#ff8fb8', '#e14b84', '#ffe08a', 3)); });
-      card(cx + 168, 290, .2, () => { g.fillStyle = '#ffe2ae'; g.fillRect(-90, -130, 180, 260); [[-20, 40, 44], [34, -30, 48], [-34, -62, 36], [36, 78, 36]].forEach(([a, b, r], i) => flower(g, a, b, r, 7, i * .7, '#e8452e', '#9c1f1f', '#e8452e', 3)); });
-      card(cx, 268, 0, () => { g.fillStyle = '#e23a3a'; g.fillRect(-90, -130, 180, 260); disc(g, 8, -42, 52, '#fff6df'); g.fillStyle = INK; g.beginPath(); g.moveTo(-90, 60); g.quadraticCurveTo(0, -20, 90, 60); g.lineTo(90, 130); g.lineTo(-90, 130); g.fill(); g.strokeStyle = '#ffd98a'; g.lineWidth = 3; for (let i = -6; i < 7; i++) { g.beginPath(); g.moveTo(i * 11, 104); g.quadraticCurveTo(i * 11, 60, i * 14 - 12, 34 + Math.abs(i) * 5); g.stroke(); } });
       drift(g, W, t, 22, 12, petal('#ff9d5c', '#ffd98a'));
     },
     reine(g, W, t) {
