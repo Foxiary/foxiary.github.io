@@ -81,7 +81,7 @@ window.SCENES = (() => {
 
   function fox(g, x, y, s, t) {
     g.save(); g.translate(x, y); g.scale(s, s);
-    const blink = mod(t, 4.2) < .25, O = '#ff9a4d', D = '#e8703a', W = '#fff6ec';
+    const blink = mod(t, 4.2) < .25, O = '#ffffff', D = '#c3ccf2', W = '#e3e9ff', TIP = '#a9b4ea'; // cáo trắng: lông trắng, bóng xanh tím
     g.save(); g.translate(40, -14); g.rotate(Math.sin(t * 1.6) * .09);
     const tail = path('M0 10C70 26 142-8 132-78C128-116 100-138 84-168C78-128 58-104 26-78C2-58-14-20 0 10Z');
     cel(g, tail, O, D, 14, 6, 5);
@@ -91,14 +91,14 @@ window.SCENES = (() => {
     g.save(); g.clip(body); g.fillStyle = W; g.beginPath(); g.moveTo(-60, -120); g.lineTo(-12, -112); g.lineTo(-18, -84); g.lineTo(-24, -88); g.lineTo(-22, -58); g.lineTo(-32, -62); g.lineTo(-34, -34); g.lineTo(-60, -40); g.fill();
     g.restore();
     g.strokeStyle = INK; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(24, -4); g.bezierCurveTo(6, -30, 20, -56, 42, -54); g.stroke();
-    cel(g, path('M-48 2C-52-16-44-26-34-24C-22-24-16-12-18 2Z'), INK, null, 0, 0, 3);
+    cel(g, path('M-48 2C-52-16-44-26-34-24C-22-24-16-12-18 2Z'), O, null, 0, 0, 3);
     g.save(); g.translate(-22, -118); g.rotate(Math.sin(t * .8) * .04); g.translate(22, 118);
-    const ear2 = path('M-12-172C-6-196 8-214 20-222C28-200 28-174 20-152Z'); cel(g, ear2, O, D, 6, 0, 5); g.fillStyle = INK; g.fill(path('M8-196C14-206 18-214 20-222C26-206 26-196 25-186Z'));
+    const ear2 = path('M-12-172C-6-196 8-214 20-222C28-200 28-174 20-152Z'); cel(g, ear2, O, D, 6, 0, 5); g.fillStyle = TIP; g.fill(path('M8-196C14-206 18-214 20-222C26-206 26-196 25-186Z'));
     const head = path('M-98-128C-84-144-74-156-64-164C-66-186-62-208-54-222C-38-210-26-194-20-178C6-178 26-160 26-138C26-112 0-96-26-98C-54-98-80-112-98-128Z');
     cel(g, head, O, D, 6, 10, 5);
     g.save(); g.clip(head); g.fillStyle = W; g.beginPath(); g.moveTo(-104, -134); g.bezierCurveTo(-76, -136, -60, -124, -42, -128); g.bezierCurveTo(-24, -142, 0, -134, 30, -122); g.lineTo(20, -80); g.lineTo(-104, -80); g.fill();
-    g.fillStyle = INK; g.fill(path('M-64-196C-62-208-58-216-54-222C-46-216-40-210-34-202Z')); g.restore();
-    g.fillStyle = '#ffd9c2'; g.fill(path('M-52-172C-54-186-52-196-50-200C-42-192-36-184-32-176Z'));
+    g.fillStyle = TIP; g.fill(path('M-64-196C-62-208-58-216-54-222C-46-216-40-210-34-202Z')); g.restore();
+    g.fillStyle = '#ffb9d3'; g.fill(path('M-52-172C-54-186-52-196-50-200C-42-192-36-184-32-176Z'));
     disc(g, -96, -128, 6.5, INK);
     g.strokeStyle = INK; g.lineWidth = 5; g.beginPath();
     if (blink) { g.moveTo(-60, -140); g.quadraticCurveTo(-50, -134, -40, -140); g.stroke(); }
@@ -111,8 +111,8 @@ window.SCENES = (() => {
     hero(g, W, t) {
       sky(g, W, '#1f63d8', '#3f93f2', '#8fd0ff', '#dff5ff');
       glow(g, W * .62, 60, 420, 'rgba(255,255,255,.55)');
-      const c = ['#ffffff', '#e3f0ff', '#a9cdf6'];
-      cloud(g, W * .9 - mod(t * 3, 60), 430, 2.1, 7, c); cloud(g, W * .52 + t * 1.5 % 50, 440, 1.25, 21, c); cloud(g, W * .13, 450, 1.5, 33, c);
+      const c = ['#ffffff', '#e3f0ff', '#a9cdf6'], far = ['#cfe4fc', '#b4d3f7', '#93bdf0']; // mây sau lưng cáo ngả xanh để cáo trắng nổi lên
+      cloud(g, W * .9 - mod(t * 3, 60), 430, 2.1, 7, far); cloud(g, W * .52 + t * 1.5 % 50, 440, 1.25, 21, far); cloud(g, W * .13, 450, 1.5, 33, c);
       cloud(g, mod(W * .38 + t * 7, W + 300) - 150, 130, .5, 5, ['#fff', '#f2f8ff', '#cfe4fb']);
       g.fillStyle = '#3f8fd6'; g.fillRect(0, 436, W, 60); g.fillStyle = '#d8f2ff';
       const r = rng(4); for (let i = 0; i < 46; i++) { const x = r() * W, y = 442 + r() * 40, w = 10 + r() * 34; if (Math.sin(t * 3 + i * 2) > -.1) g.fillRect(x, y, w, 2.5); }
