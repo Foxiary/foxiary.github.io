@@ -170,7 +170,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 </header>
 
 <main class="work wrap" id="du-an">
-  <div class="head"><h2>Chọn một câu chuyện</h2><sakuga-segmented id="filter" options="Tất cả,Tiếng Việt,Tiếng Anh"></sakuga-segmented></div>
+  <div class="head"><h2>Chọn một game</h2><sakuga-segmented id="filter" options="Tất cả,Tiếng Việt,Tiếng Anh"></sakuga-segmented></div>
   <div class="page" id="page"></div>
 </main>
 
@@ -264,7 +264,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   });
   addEventListener('resize', () => { document.querySelectorAll('canvas[data-scene]').forEach(c => paint(c, clock())); });
 
-  /* ---- hộp thoại: cáo hỏi gu truyện, bạn chọn, cáo gợi ý một game */
+  /* ---- hộp thoại: cáo hỏi gu game, bạn chọn, cáo gợi ý một game */
   const line = $('line'), choices = $('choices');
   const MOODS = { 'Phá án': ['cxm', 'side'], 'Kỳ ảo': ['hana', 'matsu', 'reine'], 'Thế giới khác': ['alice', 'mono', 'ul'], 'Bí ẩn': ['virche', 'kami'] };
   let typing = 0;
@@ -291,9 +291,9 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   function suggest(mood, i) {
     const ids = MOODS[mood], p = all.find(q => q[0] === ids[i % ids.length]);
     say(i ? `Hay là ${p[2]}?` : `${mood} à? Vậy thử ${p[2]} nhé!`);
-    offer([['Xem truyện', () => open(p), true], ['Truyện khác', () => suggest(mood, i + 1)], ['Đổi gu', () => ask('Được thôi! Lần này bạn muốn đọc kiểu gì?')]]);
+    offer([['Xem game', () => open(p), true], ['Game khác', () => suggest(mood, i + 1)], ['Đổi gu', () => ask('Được thôi! Lần này bạn muốn chơi kiểu gì?')]]);
   }
-  ask('Chào bạn! Hôm nay bạn muốn đọc truyện kiểu gì?');
+  ask('Chào bạn! Hôm nay bạn muốn chơi game kiểu gì?');
 
   /* ---- bấm khung tranh */
   const dlg = $('dlg');
