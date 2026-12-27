@@ -7,10 +7,12 @@ window.GUIDES = (() => {
   const mods = 'Trong Ryujinx, bấm chuột phải vào game, chọn Open Mods Directory.';
   return {
     hana: { need: 'Bản game v0 (1.0.0). Mỗi vol là một game riêng, tải file zip đúng vol của bạn.',
-      vols: [['Vol. 1 Mizuchi', ''], ['Vol. 2 Himeutsugi', 'Đã có'], ['Vol. 3 Karakurenai và Utsutsu', 'Đã có'], ['Vol. 4 Iroha', '']],
-      sw: [merge, 'Mở game. Lần đầu, chọn Tiếng Việt ở màn Language Select.', 'Đã có save thì vào CONFIG > TEXT > Language, chọn Tiếng Việt.'],
-      chk: [['01008D8019CCE000', 'Vol. 2'], ['0100380019CD0000', 'Vol. 3']].flatMap(([id, vol]) => [`contents/${id}/|${vol}`, ...['exefs/main', 'romfs/script_text.mrg', 'romfs/vi_pac.hed', 'romfs/vi_pac.mrg', 'romfs/vn_font.ttf'].map(f => `contents/${id}/${f}`)]),
-      ryu: [mods, 'Tạo thư mục `Vietnamese` trong đó.', 'Giải nén, mở `atmosphere/contents/01008D8019CCE000` (Vol. 2) hoặc `atmosphere/contents/0100380019CD0000` (Vol. 3), chép hai thư mục `exefs` và `romfs` vào `Vietnamese`.', 'Mở game, chọn Tiếng Việt ở màn Language Select hoặc trong CONFIG > TEXT > Language.'] },
+      vols: [['Vol. 1 Mizuchi', 'Đã có'], ['Vol. 2 Himeutsugi', 'Đã có'], ['Vol. 3 Karakurenai và Utsutsu', 'Đã có'], ['Vol. 4 Iroha', 'Đã có']],
+      sw: [merge, 'Mở game. Lần đầu, chọn Tiếng Việt ở màn Language Select.', 'Đã có save thì vào CONFIG > TEXT > Language, chọn Tiếng Việt.'], swNote: 'Trận đánh bài được tính thắng ngay. Muốn tự đánh thì vào Config > OPTION, chuyển Auto-win Battles sang OFF.',
+      chk: [...['exefs/main', 'romfs/script_text.mrg', 'romfs/vi_pac.hed', 'romfs/vi_pac.mrg', 'romfs/vn_font.ttf'].map(f => 'contents/0100378019CCC000/' + f), 'contents/0100378019CCC000/|Vol. 1',
+        'contents/01008D8019CCE000/|Vol. 2', 'contents/0100380019CD0000/|Vol. 3', 'contents/010031A019CD2000/|Vol. 4', 'exefs_patches/SkipBattle/'],
+      chkNote: 'Bạn cài vol nào thì chỉ có thư mục của vol đó, bên trong vol nào cũng giống Vol. 1. SkipBattle chứa file .ips để tự thắng trận bài.',
+      ryu: [mods, 'Tạo thư mục `Vietnamese` trong đó.', 'Giải nén, mở thư mục nằm trong `atmosphere/contents`, chép hai thư mục `exefs` và `romfs` vào `Vietnamese`.', 'Muốn tự thắng trận bài thì tạo thêm thư mục `SkipBattle/exefs` cạnh `Vietnamese`, chép file .ips trong `atmosphere/exefs_patches/SkipBattle` vào đó.', 'Mở game, chọn Tiếng Việt ở màn Language Select hoặc trong CONFIG > TEXT > Language.'], ryuNote: 'Có thư mục SkipBattle thì trận đánh bài được tính thắng ngay. Muốn tự đánh thì vào Config > OPTION, chuyển Auto-win Battles sang OFF.' },
     reine: { need: 'Bản Nhật v0. Nếu game đã cài bản cập nhật thì gỡ bản cập nhật.',
       sw: [merge, 'Khởi động vào Atmosphère rồi mở game.'],
       chk: ['contents/0100B5800C0E4000/exefs/main', 'contents/0100B5800C0E4000/romfs/CONTENTS/STORY.cpk', 'contents/0100B5800C0E4000/romfs/CONTENTS/SYSTEM.cpk', 'exefs_patches/RDF_VN/61C457E16F9C0CCE8AE244B97946637D00000000.ips'],
