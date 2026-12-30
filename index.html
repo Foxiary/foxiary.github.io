@@ -57,7 +57,7 @@ h1{margin-top:clamp(20px,5vh,56px);word-spacing:.12em;font-size:clamp(2.5rem,6.2
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-4) var(--space-8);margin-bottom:var(--space-8)}
 h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .page{display:grid;gap:var(--panel-gap)}
-.strip{display:flex}
+.strip{display:flex;position:relative}
 .panel{appearance:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;flex:var(--f,1) 1 0;min-width:0;height:var(--panel-h);background:var(--line);clip-path:var(--clip);transition:opacity .25s,filter .25s}
 .panel+.panel{margin-left:calc(var(--panel-gap) - var(--panel-slant))}
 .panel .art{position:absolute;inset:var(--panel-line);clip-path:var(--clip);overflow:hidden}
@@ -66,14 +66,14 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .panel:hover canvas,.panel:focus-visible canvas{transform:scale(1.07)}
 .strip .panel{--s:var(--panel-slant);--clip:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
 .strip .panel:first-child{--clip:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
-.strip .panel:last-child{--clip:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
+.strip .panel:last-of-type{--clip:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
 .strip:nth-child(even) .panel{--clip:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,var(--s) 100%)}
 .strip:nth-child(even) .panel:first-child{--clip:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,0 100%)}
-.strip:nth-child(even) .panel:last-child{--clip:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
+.strip:nth-child(even) .panel:last-of-type{--clip:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
 .cover{display:block;border:4px solid var(--line);border-radius:6px;background:var(--surface);box-shadow:7px 8px 0 rgb(29 26 74 / .55)}
 .panel .cover{position:absolute;top:6%;right:calc(var(--panel-slant) + 14px);height:76%;width:auto;transform:rotate(3deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .strip:nth-child(even) .panel .cover{transform:rotate(-3deg)}
-.strip .panel:last-child .cover{right:26px}
+.strip .panel:last-of-type .cover{right:26px}
 .strip .panel:hover .cover,.strip .panel:focus-visible .cover{transform:rotate(0) scale(1.05)}
 .panel .fan{position:absolute;top:6%;height:76%;left:22px;right:calc(var(--panel-slant) + 18px);display:flex}
 .panel .fan.n2{left:26%}
@@ -93,6 +93,8 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .panel:hover .cap span,.panel:focus-visible .cap span{color:var(--text)}
 .panel:focus-visible{outline:0}.panel:focus-visible .cap{outline:4px solid var(--line);outline-offset:3px}
 .panel.off{opacity:.16;filter:grayscale(1)}
+.go{position:absolute;z-index:1;left:18px;top:18px;font-size:.9375rem;padding:8px 14px}
+.strip:has(.panel:first-child.off) .go{display:none}
 
 /* hộp chi tiết */
 dialog{width:min(920px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:var(--panel-line) solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:10px 12px 0 var(--lav-500);overflow:auto}
@@ -151,7 +153,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   .strip{flex-direction:column;gap:var(--panel-gap)}
   .panel{flex:none;width:100%}.panel+.panel{margin-left:0}
   .strip:nth-child(even) .panel:not(:first-child) .cap{left:18px}
-  .panel .cover,.strip .panel:last-child .cover{right:20px}
+  .panel .cover,.strip .panel:last-of-type .cover{right:20px}
   .sheet{grid-template-columns:1fr}
   .stage{min-height:0;padding:20px;border-right:0;border-bottom:var(--panel-line) solid var(--line)}
   .stage .cover{max-height:25vh}.four:not([hidden]){display:flex;justify-content:center;gap:8px;width:100%;max-width:100%}.four span{width:calc(25% - 6px)}.stage.bare{height:28vh}
@@ -221,12 +223,12 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script>
 (() => {
   const V = 'Việt hoá', E = 'Anh hoá', $ = id => document.getElementById(id), fx = window.SakugaFX;
-  // mỗi hàng là một dải khung: [cảnh, tỉ lệ rộng, tên, ngôn ngữ, nền tảng, repo, cốt truyện, link thêm]
+  // mỗi hàng là một dải khung: [cảnh, tỉ lệ rộng, tên, ngôn ngữ, nền tảng, repo, cốt truyện, link thêm (hiện cả trên ô nếu là ô đầu hàng)]
   const strips = [[
     ['hana', 1.35, 'Hana Awase New Moon', V, 'Switch, đủ 4 vol', 'hana-awase-vi', 'Ở học viện Kasen, những lá bài hoa hanafuda có sức mạnh thật, nhưng chỉ một số ít người gọi được. Năm học viên mạnh nhất được cả trường tôn kính. Một cô gái bước vào thế giới ấy, lấy lời nguyện của mình làm hoa nở. Mỗi vol kể một hướng đi khác của câu chuyện.'],
     ['reine', 1, 'Reine des Fleurs', V, 'Switch', 'RDF', 'Thế giới sống nhờ Ân sủng của nữ thần, truyền qua từng đời Reine. Sau nhiều đời để trống ngôi, Violette ra đời và chọn bốn hiệp sĩ theo tục lệ. Nhưng họ đã quen sống không có Reine và không chịu mở lòng. Muốn cứu thế giới, cô phải giành được niềm tin của họ.']
   ], [
-    ['matsu', 1.15, 'Matsurika no Kei -\u2060kEi- Tenmei Iniden', V, 'Switch', 'Matsurika-VI', 'Nơi con người, tiên nhân và thánh thú cùng chung sống, có một ngôi làng ẩn mình giữa vùng hoa matsurika nở. Cô gái của làng hát cho đom đóm nghe và giữ ngọn lửa nối liền sinh mệnh cả tộc. Đến ngày cô trưởng thành, mọi nhân quả cũ bắt đầu khép vòng.', ['Hướng dẫn các ending', 'https://foxiary.github.io/Matsurika-VI/']],
+    ['matsu', 1.15, 'Matsurika no Kei -\u2060kEi- Tenmei Iniden', V, 'Switch', 'Matsurika-VI', 'Nơi con người, tiên nhân và thánh thú cùng chung sống, có một ngôi làng ẩn mình giữa vùng hoa matsurika nở. Cô gái của làng hát cho đom đóm nghe và giữ ngọn lửa nối liền sinh mệnh cả tộc. Đến ngày cô trưởng thành, mọi nhân quả cũ bắt đầu khép vòng.', ['Walkthrough', 'https://foxiary.github.io/Matsurika-VI/']],
     ['kami', 1, 'Moshi, Kono Sekai ni Kami-sama ga Iru to Suru Naraba', E, 'Switch', 'Kami-EN', 'Kurumi Haruka nhận được một lá thư do chính mình viết từ bảy năm trước, với những lời cô không hiểu nổi. Bốn bạn nam cùng lớp cũng nhận được thư y hệt. Từ đó họ bị cuốn vào nhiều chuyện lạ, phải đối diện vết thương cũ và nhận ra thế giới này có gì đó không ổn.'],
     ['mono', .95, 'Monochrome Wizard', V, 'PC', 'Monochrome-Wizard', 'Sắp ra trường mà không có tiền học tiếp, cũng chẳng có việc làm, một cô gái chạy vào rừng để trốn những kẻ bắt nạt. Cô nấp trong một hầm ngục bí ẩn, và phía bên kia là một thế giới hoàn toàn khác, nơi những người đàn ông mặc quân phục đang để mắt tới cô.']
   ], [
@@ -240,7 +242,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const all = strips.flat();
   const SETS = { hana: ['hana1', 'hana2', 'hana3', 'hana4'], virche: ['virche', 'virche2'] }; // nhiều game chung một ô
   const covers = s => SETS[s].map(n => `<span><img class="cover" src="covers/${n}.jpg" alt=""></span>`).join('');
-  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}</div>`).join('');
+  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}${s[0][7] ? `<a class="btn go" href="${s[0][7][1]}" target="_blank" rel="noopener">${s[0][7][0]}</a>` : ''}</div>`).join('');
 
   /* ---- vẽ cảnh: chỉ khung đang hiện, 12 hình mỗi giây */
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), seen = new Set();
