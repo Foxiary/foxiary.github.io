@@ -44,9 +44,16 @@ a{color:var(--link);font-weight:700;text-underline-offset:.2em}
 .top nav{display:flex;gap:var(--space-2)}
 .top a,.top button{font:700 .9375rem/1.65 var(--font-body);cursor:pointer;color:var(--text);background:var(--surface);border:3px solid var(--line);border-radius:999px;padding:6px 16px;text-decoration:none}
 .top a:hover,.top button:hover{background:var(--accent)}
-.top #bell{display:grid;place-items:center;padding:6px 12px}
+.top #bell::part(button){width:auto;height:100%;padding:6px 12px;background:var(--surface);border:3px solid var(--line);border-radius:999px;box-shadow:none}
+.top #bell::part(button):hover{background:var(--accent)}
 .top #bell svg{transform-origin:50% 10%}
 .top #bell:hover svg{animation:ring .5s}
+/* gợi ý của hai nút chuông (sakuga-tooltip): bộ gốc bung lên trên, ở đây chuông sát mép trên nên lật xuống dưới, mép phải thẳng với chuông */
+sakuga-tooltip{margin:0}
+sakuga-tooltip::part(tip){inset:calc(100% + 16px) 0 auto auto;translate:none;transform-origin:calc(100% - 23px) -20%;max-width:none;white-space:nowrap;font:700 .9375rem/1.4 var(--font-body);z-index:3}
+sakuga-tooltip::part(tip)::before,sakuga-tooltip::part(tip)::after{top:auto;left:auto;border-top:0}
+sakuga-tooltip::part(tip)::after{right:11px;bottom:100%;border-bottom:12px solid var(--sk-ink)}
+sakuga-tooltip::part(tip)::before{right:14px;bottom:calc(100% - 4.5px);border-bottom:8.5px solid var(--sk-card)}
 @keyframes ring{25%{transform:rotate(16deg)}50%{transform:rotate(-13deg)}75%{transform:rotate(7deg)}}
 h1{margin-top:clamp(20px,5vh,56px);word-spacing:.12em;font-size:clamp(2.5rem,6.2vw,5.4rem);line-height:1.16;color:var(--paper-0);-webkit-text-stroke:clamp(9px,1.3vw,18px) var(--ink-900);paint-order:stroke fill;max-width:11em}
 .lede{margin-top:var(--space-6);max-width:25em;font-weight:700;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.5}
@@ -114,9 +121,11 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 .info{padding:var(--space-8) clamp(18px,4vw,40px);display:grid;gap:var(--space-4);align-content:start;position:relative}
 .info:has(#dlg-b:not([hidden])) h3{padding-right:58px}
 .info h3{font-size:clamp(1.375rem,2.6vw,1.875rem)}
-#dlg-b{position:absolute;z-index:2;top:calc(var(--space-8) - 6px);right:clamp(18px,4vw,40px);width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%}
+#dlg-b{position:absolute;z-index:2;top:calc(var(--space-8) - 6px);right:clamp(18px,4vw,40px);width:46px;height:46px}
+#dlg-b::part(button){width:46px;height:46px;background:var(--btn-bg);border:3px solid var(--btn-line);box-shadow:var(--btn-shadow)}
+#dlg-b::part(button):hover{background:var(--shade)}
 #dlg-b svg{transform-origin:50% 10%}#dlg-b:hover svg{animation:ring .5s}
-#dlg-b.on{background:var(--accent)}#dlg-b.on path:first-child{fill:currentColor}
+#dlg-b.on::part(button){background:var(--accent)}#dlg-b.on path:first-child{fill:currentColor}
 .info .meta{font-weight:700;color:var(--text-soft)}
 .views{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .views button{font:700 .9375rem/1.2 var(--font-body);color:var(--text);background:var(--surface);border:3px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer}
@@ -185,7 +194,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <header class="hero">
   <canvas data-scene="hero" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="top"><b>Foxiary</b><nav aria-label="Mục lục"><a href="#du-an">Dự án</a><button type="button" id="bell" aria-haspopup="dialog" aria-label="Nhận mail khi có bản mới" title="Nhận mail khi có bản mới" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></button></nav></div>
+    <div class="top"><b>Foxiary</b><nav aria-label="Mục lục"><a href="#du-an">Dự án</a><sakuga-tooltip id="bell" text="Nhận mail khi có bản mới" label="Nhận mail khi có bản mới" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></sakuga-tooltip></nav></div>
     <h1>Góc otome của Foxiary</h1>
     <p class="lede"><span>11 visual novel đã dịch, chơi trên Switch và PC</span></p>
   </div>
@@ -205,7 +214,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       <div class="views" id="views" role="group" aria-label="Nội dung"></div>
       <div id="dlg-d" aria-live="polite"></div>
       <div class="acts"><a class="btn main" id="dlg-dl" target="_blank" rel="noopener">Tải về</a><sakuga-popover id="dlg-m" label="Tải về" hidden></sakuga-popover></div>
-      <button class="btn" id="dlg-b" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></button>
+      <sakuga-tooltip id="dlg-b" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></sakuga-tooltip>
     </div>
   </div>
 </dialog>
@@ -242,6 +251,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/input.js"></script>
 <script src="sakuga-vfx/agent-status.js"></script>
 <script src="sakuga-vfx/popover.js"></script>
+<script src="sakuga-vfx/tooltip.js"></script>
 <script src="scenes.js?v=6"></script>
 <script src="guides.js?v=11"></script>
 <script src="notify.js"></script>
@@ -393,7 +403,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const waits = id => (store('waiting')?.games || []).some(g => g === 'all' || g === id);
   // chuông trong hộp chi tiết: tô đậm khi máy này đã xác nhận đăng ký game đang mở
   const current = () => all.find(q => q[0] === big[0].dataset.scene);
-  const ring = () => { const p = current(); if (!p) return; const on = follows(p[0]), b = $('dlg-b'); b.classList.toggle('on', on); b.title = on ? 'Đang nhận mail khi có bản mới' : waits(p[0]) ? 'Chờ bạn xác nhận trong mail' : 'Nhận mail khi có bản mới'; b.setAttribute('aria-label', `${b.title}: ${p[2]}`); };
+  const ring = () => { const p = current(); if (!p) return; const on = follows(p[0]), b = $('dlg-b'), text = on ? 'Đang nhận mail khi có bản mới' : waits(p[0]) ? 'Chờ bạn xác nhận trong mail' : 'Nhận mail khi có bản mới'; b.classList.toggle('on', on); b.setAttribute('text', text); b.setAttribute('label', `${text}: ${p[2]}`); };
   // chọn "Chỉ tải về" thì 30 ngày sau mới hỏi lại
   const skipped = v => { try { return v ? localStorage.setItem('skipped', Date.now()) : Date.now() - localStorage.getItem('skipped') < 30 * 864e5; } catch { return false; } };
   const picks = () => [...$('sub-g').querySelectorAll('input')];
@@ -481,13 +491,13 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   q.addEventListener('input', sift);
   // Enter: nhảy tới game khớp đầu tiên, trên điện thoại thì bàn phím cũng đóng lại
   q.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); document.querySelector('.panel:not(.off)')?.focus(); });
+  // hộp thoại nằm trên cả trang nên lớp hiệu ứng phải vào trong hộp, đóng hộp thì trả lại
+  const lift = to => { const c = document.querySelector('canvas.sakuga-fx'); if (c && c.parentNode !== to) to.append(c); };
   /* ---- nút Tải về của Sakuga. Link thật vẫn ở đó nhưng ẩn đi: nút nổ xong thì bấm hộ link, nên phần hỏi nhận mail chạy như cũ.
      Không tải được button.js thì vẫn dùng link thường */
   if (customElements.get('sakuga-button')) document.querySelectorAll('#dlg-dl,#sub-ok .sub-dl').forEach(a => {
     const b = document.createElement('sakuga-button'), box = a.closest('dialog'); let busy = false;
     b.textContent = a.textContent; a.before(b); a.classList.add('dressed');
-    // hộp thoại nằm trên cả trang nên lớp hiệu ứng phải vào trong hộp, đóng hộp thì trả lại
-    const lift = to => { const c = document.querySelector('canvas.sakuga-fx'); if (c && c.parentNode !== to) to.append(c); };
     b.addEventListener('pointerdown', () => lift(box));
     b.addEventListener('click', () => {
       lift(box); if (busy) return; busy = true;
@@ -495,6 +505,15 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     });
     box.addEventListener('close', () => lift(document.body));
   });
+  /* ---- gợi ý của hai nút chuông: sakuga-tooltip */
+  if (customElements.get('sakuga-tooltip')) {
+    const bells = [$('bell'), $('dlg-b')];
+    bells.forEach(b => { // chữ gợi ý trùng với tên nút nên trình đọc màn hình không cần đọc hai lần
+      const k = b.shadowRoot.querySelector('button'); k.setAttribute('aria-haspopup', 'dialog'); k.removeAttribute('aria-describedby');
+    });
+    ['pointerenter', 'focusin'].forEach(t => $('dlg-b').addEventListener(t, () => lift(dlg)));
+    sub.addEventListener('close', () => bells.forEach(b => b.hide())); // đóng hộp thì trình duyệt trả con trỏ về chuông, đừng bung gợi ý lại
+  }
 
   $('filter').addEventListener('change', e => { want = [null, V, E][e.detail.index]; sift(); });
   document.querySelector('.top a[href="#du-an"]').addEventListener('click', e => { e.preventDefault(); $('du-an').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); });
