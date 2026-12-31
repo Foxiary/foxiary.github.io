@@ -194,7 +194,7 @@ footer .wrap{display:grid;gap:var(--space-2)}
 footer p{max-width:80ch}footer a{color:#ffa9d0}
 footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin-bottom:var(--space-3)}
 
-/* game có tab dài quá màn hình thì hộp rộng ra (fit() trong phần mã), cột bìa giữ cỡ cũ */
+/* game có tab dài thì hộp rộng ra (fit() trong phần mã), cột bìa giữ cỡ cũ */
 @media (min-width:761px){
   #dlg.wide{width:max(min(920px,100vw - 32px),min(1280px,100vw - 128px))} /* chừa hai bên để bấm ra ngoài mà đóng */
   .wide .info{padding-block:28px}
@@ -370,8 +370,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     const show = i => { $('dlg-d').innerHTML = list[i][1](); [...$('views').children].forEach((b, j) => { b.classList.toggle('on', i === j); b.shadowRoot?.querySelector('button').setAttribute('aria-pressed', i === j); }); };
     $('views').replaceChildren(...list.map(([name], i) => { const b = document.createElement('sakuga-button'); b.setAttribute('variant', 'secondary'); b.textContent = name; b.addEventListener('click', () => show(i), true); return b; })); // true: hộp đổi chiều cao xong nút mới vẽ hiệu ứng, không thì vẽ lệch chỗ
     show(0);
-    // có tab nào dài quá màn hình thì mở rộng hộp. Xét cả game một lần để đổi tab hộp không đổi bề ngang
-    return () => { dlg.classList.remove('wide'); dlg.classList.toggle('wide', list.some((_, i) => { show(i); return dlg.firstElementChild.offsetHeight > dlg.clientHeight; })); show(0); };
+    // có tab nào dài đến mức phía trên hộp không còn 100px cho hiệu ứng của chuông thì mở rộng hộp. Xét cả game một lần để đổi tab hộp không đổi bề ngang
+    return () => { dlg.classList.remove('wide'); dlg.classList.toggle('wide', list.some((_, i) => { show(i); return dlg.firstElementChild.offsetHeight > innerHeight - 200; })); show(0); };
   }
   /* ---- link tải: hỏi GitHub file của bản mới nhất để bấm là tải luôn. Không hỏi được (mất mạng, hết lượt hỏi) thì mở trang release */
   const asked = {}, page = repo => `https://github.com/Foxiary/${repo}/releases`;
@@ -429,8 +429,12 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const menu = $('dlg-m');
   if (menu.pop) { // không tải được popover.js thì vẫn dùng link thường
     const look = new CSSStyleSheet();
+    // bộ gốc chừa sẵn chỗ cho danh sách nên lúc đóng có khoảng trống dưới nút. Ở đây danh sách nổi (fixed), lòi ra khỏi hộp cũng được.
+    // Hộp đang phải cuộn hoặc bên dưới hết chỗ thì mới nằm trong hộp (.in), đóng lại thì thu chỗ về
     look.replaceSync(`.trig{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;width:100%;justify-content:center;padding:13px 0;background:var(--sk-acc);white-space:nowrap}
-      .pop{width:100%;scroll-margin:18px}:host(.vol) .pop{display:grid;grid-template-columns:var(--cols,1fr)}:host(.vol) .wrap{align-items:flex-start}:host(.vol) .trig{width:176px}:host(.vol) .pop::before{left:88px}.item{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;padding:11px 16px;white-space:nowrap}:host(.vol) .item{white-space:normal}.item:disabled{cursor:default}`);
+      .pop{position:fixed;left:var(--x);top:var(--y);width:var(--w);margin:0;scroll-margin:18px}.pop:not(.vis,.in){display:none!important}
+      .pop.in{position:relative;left:auto;top:auto;width:100%;margin:12px 0 0}.pop.in:not(.vis){margin-bottom:var(--gap);transition:margin-bottom .2s}
+      :host(.vol) .pop{display:grid;grid-template-columns:var(--cols,1fr)}:host(.vol) .wrap{align-items:flex-start}:host(.vol) .trig{width:176px}:host(.vol) .pop::before{left:88px}.item{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;padding:11px 16px;white-space:nowrap}:host(.vol) .item{white-space:normal}.item:disabled{cursor:default}`);
     menu.root.adoptedStyleSheets.push(look);
     menu.pop.inert = true; menu.pop.removeAttribute('role');
     menu.fill = list => { // thay ba mục mẫu viết sẵn trong bộ gốc
@@ -451,7 +455,19 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     };
     // đặt thẳng trạng thái, không qua hiệu ứng
     const set = on => { menu.setClip(on ? 1 : 0); menu.pop.classList.toggle('vis', on); menu.pop.classList.toggle('ready', on); };
-    menu.addEventListener('click', () => { if (!menu._open) menu.pop.scrollIntoView({ block: 'nearest' }); }, true);
+    const pin = () => { // đặt danh sách ngay dưới nút, trả về mép dưới của nó
+      const r = menu.getBoundingClientRect(), y = r.top + menu.trig.offsetHeight + 12;
+      Object.entries({ x: r.left, y, w: r.width }).forEach(([k, v]) => menu.style.setProperty('--' + k, v + 'px'));
+      return y + menu.pop.offsetHeight;
+    };
+    menu.addEventListener('click', () => {
+      if (menu._open) return;
+      const pop = menu.pop; menu.setClip(menu._p); pop.classList.remove('in'); pop.classList.add('vis');
+      if (dlg.scrollHeight <= dlg.clientHeight && pin() + 12 <= innerHeight) return;
+      pop.classList.add('in'); menu.style.setProperty('--gap', -pop.offsetHeight - 12 + 'px'); pop.scrollIntoView({ block: 'nearest' });
+    }, true);
+    const again = () => { if (menu._open && !menu.pop.matches('.in')) pin(); }; // bấm lúc hộp còn đang rơi xuống thì hộp đứng yên phải canh lại
+    addEventListener('resize', again); dlg.addEventListener('animationend', again);
     menu.addEventListener('toggle', e => {
       menu.pop.inert = !e.detail.open;
       if (calm.matches) return set(e.detail.open); // máy bật giảm chuyển động thì bộ gốc không tự mở
@@ -460,7 +476,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     dlg.addEventListener('click', e => { if (dlg.open && !menu.contains(e.target)) menu.close(); });
     dlg.addEventListener('keydown', e => { if (e.key === 'Escape' && menu._open) { e.preventDefault(); menu.close(); menu.trig.focus(); } });
     dlg.addEventListener('close', () => {
-      menu.seq++; menu._open = false; menu.pop.inert = true; menu.trig.setAttribute('aria-expanded', 'false'); set(false);
+      menu.seq++; menu._open = false; menu.pop.inert = true; menu.trig.setAttribute('aria-expanded', 'false'); set(false); menu.pop.classList.remove('in');
       const c = dlg.querySelector('.sakuga-fx'); if (c) document.body.append(c);
     });
   }
@@ -597,9 +613,9 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     bells.forEach(b => { // chữ gợi ý trùng với tên nút nên trình đọc màn hình không cần đọc hai lần
       const k = b.shadowRoot.querySelector('button'); k.setAttribute('aria-haspopup', 'dialog'); k.removeAttribute('aria-describedby');
     });
-    // chuông trong hộp game: gợi ý nằm trên chuông. Màn hình thấp quá không đủ chỗ, hoặc hộp còn đang rơi xuống, thì nằm dưới
+    // chuông trong hộp game: gợi ý nằm trên chuông. Phía trên không đủ chỗ cho cả chữ カチッ, hoặc hộp còn đang rơi xuống, thì nằm dưới
     const db = bells[1], place = () => {
-      const r = db.getBoundingClientRect(); db.classList.toggle('up', r.top > 76 && !dlg.getAnimations().length);
+      const r = db.getBoundingClientRect(); db.classList.toggle('up', r.top > 126 && !dlg.getAnimations().length);
       db.style.setProperty('--x', r.right + 'px'); db.style.setProperty('--y', r.top - 16 + 'px');
     };
     ['pointerenter', 'focusin'].forEach(t => db.addEventListener(t, () => { lift(dlg); place(); }));
