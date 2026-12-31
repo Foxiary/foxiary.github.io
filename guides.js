@@ -1,5 +1,6 @@
 // Hướng dẫn cài theo file hướng dẫn trong gói phát hành của từng game (đối chiếu ngày 23/12/2026).
 // need: bản game cần có; sw / ryu / pc: các bước, chữ trong `…` là đường dẫn hoặc tên file; swNote / ryuNote: lưu ý.
+// mod: tên và lời tả mod kèm trong gói, hiện dưới phần cốt truyện. modPic: ảnh chụp mod trong game (1600x902) và lời tả ảnh.
 // parts: gói chia nhiều phần thì ghi tổng dung lượng, nút Tải về sẽ cho chọn tải cả gói hoặc từng phần.
 // chk: file phải có trong thẻ nhớ sau khi cài, tính từ sd:/atmosphere/ (đối chiếu với danh sách file trong gói); phần sau dấu | là chú thích.
 window.GUIDES = (() => {
@@ -9,6 +10,8 @@ window.GUIDES = (() => {
   return {
     hana: { need: 'Bản game v0 (1.0.0). Mỗi vol là một game riêng, tải file zip đúng vol của bạn.',
       vols: [['Vol. 1 Mizuchi', 'Đã có'], ['Vol. 2 Himeutsugi', 'Đã có'], ['Vol. 3 Karakurenai và Utsutsu', 'Đã có'], ['Vol. 4 Iroha', 'Đã có']],
+      mod: ['Hack skip đánh bài', 'Auto-\u2060win Battles, trận đánh bài được tính thắng ngay. Muốn tự đánh thì tắt ở Config > OPTION.'],
+      modPic: ['covers/hana-mod.jpg', 'Màn Config > OPTION trong game, dòng Auto-win Battles ở cuối đang để OFF'],
       sw: [merge, 'Mở game. Lần đầu, chọn Tiếng Việt ở màn Language Select.', 'Đã có save thì vào CONFIG > TEXT > Language, chọn Tiếng Việt.'], swNote: 'Trận đánh bài được tính thắng ngay. Muốn tự đánh thì vào Config > OPTION, chuyển Auto-win Battles sang OFF.',
       chk: [...['exefs/main', 'romfs/script_text.mrg', 'romfs/vi_pac.hed', 'romfs/vi_pac.mrg', 'romfs/vn_font.ttf'].map(f => 'contents/0100378019CCC000/' + f), 'contents/0100378019CCC000/|Vol. 1',
         'contents/01008D8019CCE000/|Vol. 2', 'contents/0100380019CD0000/|Vol. 3', 'contents/010031A019CD2000/|Vol. 4', 'exefs_patches/SkipBattle/D41C6CD3….ips|Vol. 1', 'exefs_patches/SkipBattle/5DA368CC….ips|Vol. 2', 'exefs_patches/SkipBattle/BC3D9918….ips|Vol. 3', 'exefs_patches/SkipBattle/B18807D5….ips|Vol. 4'],

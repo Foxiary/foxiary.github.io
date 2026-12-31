@@ -57,6 +57,7 @@ sakuga-tooltip::part(tip){inset:calc(100% + 16px) 0 auto auto;translate:none;tra
 sakuga-tooltip::part(tip)::before,sakuga-tooltip::part(tip)::after{top:auto;left:auto;border-top:0}
 sakuga-tooltip::part(tip)::after{right:11px;bottom:100%;border-bottom:12px solid var(--sk-ink)}
 sakuga-tooltip::part(tip)::before{right:14px;bottom:calc(100% - 4.5px);border-bottom:8.5px solid var(--sk-card)}
+#dlg-m.vol{width:min(100%,290px)}
 /* chuông trong hộp game thì bung lên trên. Hộp cắt mọi thứ ló ra ngoài nên phải dùng fixed, chỗ đặt tính ở place() */
 #dlg-b.up::part(tip){position:fixed;inset:var(--y) auto auto var(--x);translate:-100% -100%;transform-origin:calc(100% - 23px) 120%}
 #dlg-b.up::part(tip)::before,#dlg-b.up::part(tip)::after{bottom:auto;border-bottom:0}
@@ -148,6 +149,9 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 #dlg-d .tree{margin:0;background:#eceaf8;border-radius:10px;padding:12px 14px;overflow-x:auto;font:600 .8125rem/1.65 ui-monospace,Menlo,Consolas,monospace}
 #dlg-d .tree i{font-style:normal;color:var(--text-soft)}
 #dlg-d .note{font-size:.9375rem;color:var(--text-soft)}
+#dlg-d .mod{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:var(--space-3) var(--space-4);align-items:center}
+#dlg-d .mod a{display:block;cursor:zoom-in}
+#dlg-d .mod img{display:block;width:100%;height:auto;border:3px solid var(--line);border-radius:12px}
 .acts{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-3)}
 .btn{font:700 1rem/1.2 var(--font-body);color:var(--text);background:var(--btn-bg);border:3px solid var(--btn-line);border-radius:14px;padding:12px 22px;text-decoration:none;cursor:pointer;box-shadow:var(--btn-shadow)}
 .btn:hover{background:var(--shade)}.btn.main{background:var(--accent)}.btn.main:hover{background:var(--lav-300)}
@@ -268,7 +272,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/popover.js"></script>
 <script src="sakuga-vfx/tooltip.js"></script>
 <script src="scenes.js?v=6"></script>
-<script src="guides.js?v=12"></script>
+<script src="guides.js?v=13"></script>
 <script src="notify.js"></script>
 <script>
 (() => {
@@ -342,7 +346,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     return 'sd:/atmosphere/\n' + draw(root, '').trimEnd();
   }
   function views(scene, text) {
-    const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>${g.vols ? `<ul class="vols">${g.vols.map(([v, s]) => `<li${s && s !== 'Đang dịch' ? '' : ' class="no"'}><b>${v}</b><span>${s || 'Chưa có bản dịch'}</span></li>`).join('')}</ul>` : ''}`]];
+    const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>${g.vols?.some(([, s]) => s !== 'Đã có') ? `<ul class="vols">${g.vols.map(([v, s]) => `<li${s && s !== 'Đang dịch' ? '' : ' class="no"'}><b>${v}</b><span>${s || 'Chưa có bản dịch'}</span></li>`).join('')}</ul>` : ''}${g.mod ? `<div class="mod"><p><b>${g.mod[0]}:</b> ${g.mod[1]}</p>${g.modPic ? `<a href="${g.modPic[0]}" target="_blank" rel="noopener" title="Xem ảnh lớn"><img src="${g.modPic[0]}" width="1600" height="902" alt="${g.modPic[1]}"></a>` : ''}</div>` : ''}`]];
     const steps = (arr, note, pre) => () => `<p><b>Cần có:</b> ${pre}${g.need}</p><ol>${arr.map(s => `<li>${code(s)}</li>`).join('')}</ol>${note ? `<p class="note">${note}</p>` : ''}`;
     if (g.sw) list.push(['Cài trên Switch', () => steps(g.sw, g.swNote, 'Switch chạy Atmosphère. ')() + `<h4>Cài đúng thì thẻ nhớ có</h4><pre class="tree" tabindex="0">${tree(g.chk)}</pre>${g.chkNote ? `<p class="note">${code(g.chkNote)}</p>` : ''}`]);
     if (g.ryu) list.push(['Cài trên Ryujinx', steps(g.ryu, g.ryuNote, '')]);
@@ -373,7 +377,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     const g = GUIDES[scene];
     if (scene === 'mono') return [['PC', () => files(repo)], ['Switch', g.swLink ? () => [g.swLink] : window.NOTIFY?.form && (() => null)]];
     if (g.parts) return [[`Cả gói (${g.parts})`, () => files(repo)], ['Từng phần', () => [page(repo)]]];
-    const vols = (g.vols || []).map(([v, s]) => s === 'Đã có' && v.match(/^Vol\. (\d+)/)).filter(Boolean);
+    const vols = (g.vols || []).map(([v, s]) => s === 'Đã có' && v.match(/^Vol\. (\d+).*/)).filter(Boolean);
     return vols.length > 1 ? vols.map(([name, n]) => [name, () => files(repo, n)]) : null;
   }
   let load = null; // đang chờ GitHub trả lời cho nút Tải về
@@ -408,11 +412,11 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   if (menu.pop) { // không tải được popover.js thì vẫn dùng link thường
     const look = new CSSStyleSheet();
     look.replaceSync(`.trig{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;width:100%;justify-content:center;padding:13px 0;background:var(--sk-acc);white-space:nowrap}
-      .pop{width:100%;scroll-margin:18px}.pop.two{display:grid;grid-template-columns:1fr 1fr}.item{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;padding:11px 16px;white-space:nowrap}.item:disabled{cursor:default}`);
+      .pop{width:100%;scroll-margin:18px}:host(.vol) .wrap{align-items:flex-start}:host(.vol) .trig{width:176px}:host(.vol) .pop::before{left:88px}.item{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;padding:11px 16px;white-space:nowrap}:host(.vol) .item{white-space:normal}.item:disabled{cursor:default}`);
     menu.root.adoptedStyleSheets.push(look);
     menu.pop.inert = true; menu.pop.removeAttribute('role');
     menu.fill = list => { // thay ba mục mẫu viết sẵn trong bộ gốc
-      menu.pop.classList.toggle('two', list.length > 2);
+      menu.classList.toggle('vol', list.length > 2); // tên vol dài: menu rộng hơn, nút vẫn cỡ cũ
       menu.pop.replaceChildren(...list.map(([text, links]) => {
         const b = Object.assign(document.createElement('button'), { type: 'button', className: 'item', textContent: text, disabled: !links });
         b.addEventListener('click', () => {
