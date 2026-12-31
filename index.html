@@ -181,6 +181,9 @@ sakuga-button[variant]::part(button):hover{background:var(--shade)}
 #sub .err{color:var(--link);font-weight:700}
 [hidden],.acts:not(:has(>:not([hidden],.skin))){display:none!important}
 
+/* kéo xuống ở đầu trang để tải lại (sakuga-pull-refresh). Nằm thấp xuống một chút để chữ バシャッ! phía trên không bị cắt */
+#pull{position:fixed;z-index:60;top:calc(96px + env(safe-area-inset-top));left:50%;translate:-50% -60px;scale:.6;opacity:0;transform-origin:50% 0;pointer-events:none;transition:translate .25s,scale .25s,opacity .25s}
+
 footer{background:var(--ink-900);color:#dcd9ff;padding-block:var(--space-12);font-size:.9375rem}
 footer .wrap{display:grid;gap:var(--space-2)}
 footer p{max-width:80ch}footer a{color:#ffa9d0}
@@ -538,6 +541,50 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     ['pointerenter', 'focusin'].forEach(t => db.addEventListener(t, () => { lift(dlg); place(); }));
     ['scroll', 'animationend'].forEach(t => dlg.addEventListener(t, place)); addEventListener('resize', place);
     sub.addEventListener('close', () => bells.forEach(b => b.hide())); // đóng hộp thì trình duyệt trả con trỏ về chuông, đừng bung gợi ý lại
+  }
+
+  /* ---- kéo xuống ở đầu trang để tải lại: sakuga-pull-refresh, thay cho kiểu kéo của trình duyệt. File chỉ tải trên máy có cảm ứng;
+     không tải được hoặc máy bật giảm chuyển động thì vẫn là kiểu kéo của trình duyệt */
+  if (navigator.maxTouchPoints && !calm.matches && fx) {
+    const js = Object.assign(document.createElement('script'), { src: 'sakuga-vfx/pull-refresh.js' });
+    js.onload = () => {
+      const el = document.createElement('sakuga-pull-refresh'), look = new CSSStyleSheet();
+      let from = null, on = false, done = false, gone;
+      // bộ gốc là một thẻ mẫu tự kéo (tin giả, nút thử): bỏ phần mẫu, giữ hình giọt nước rồi đẩy nó theo ngón tay
+      el.id = 'pull'; el.setAttribute('aria-hidden', 'true'); document.body.append(el);
+      el.$('.items').remove(); el.$('.demo-btn').remove(); el.$('.lh span').remove(); el.bar.textContent = 'Làm mới trang';
+      look.replaceSync(`.topbar,.lh{justify-content:center}.topbar{font:400 1rem/1 "Dela Gothic One","Arial Black",sans-serif}
+        .hint{font:700 .9375rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--sk-ink)}`);
+      el.root.adoptedStyleSheets.push(look); el.remove();
+      document.documentElement.style.overscrollBehaviorY = 'none'; // tắt kiểu kéo của trình duyệt
+      const back = () => { from = null; if (!on) return; on = false; el.pull.to = 0; el.style.cssText = ''; gone = setTimeout(() => el.remove(), 260); };
+      addEventListener('touchstart', e => {
+        back(); const t = e.touches[0];
+        if (!done && e.touches.length === 1 && scrollY <= 0 && !dlg.open && !sub.open) from = { x: t.clientX, y: t.clientY };
+      }, { passive: true });
+      addEventListener('touchmove', e => {
+        if (!from) return;
+        const t = e.touches[0], dx = Math.abs(t.clientX - from.x), dy = t.clientY - from.y;
+        if (scrollY > 0) return back();
+        if (!on) {
+          if (Math.max(dx, Math.abs(dy)) < 10) return;
+          if (dy < dx) return back(); // vuốt lên hoặc vuốt ngang
+          on = true; clearTimeout(gone); document.body.append(el);
+        }
+        // 70px đầu thẻ hiện ra, sau đó giọt nước mới giãn; giãn đủ 56px thì thả tay là tải lại
+        const k = fx.clamp(dy / 70, 0, 1), y = fx.clamp((dy - 70) * .8, 0, 94);
+        el.style.cssText = `transition:none;opacity:${k};scale:${.6 + .4 * k};translate:-50% ${60 * k - 60}px`;
+        el.pull.x = el.pull.to = y; el.hintEl.textContent = y < 56 ? 'Kéo xuống nữa ↓' : 'Thả tay ra!';
+      }, { passive: true });
+      addEventListener('touchend', () => {
+        if (!on || el.pull.x < 56) return back();
+        from = null; on = false; done = true;
+        el.pull.to = 0; el.snapRefresh(); el.hintEl.textContent = 'Đang tải lại…';
+        setTimeout(() => location.reload(), 950); // chờ nước bắn xong
+      });
+      addEventListener('touchcancel', back);
+    };
+    document.head.append(js);
   }
 
   $('filter').addEventListener('change', e => { want = [null, V, E][e.detail.index]; sift(); });
