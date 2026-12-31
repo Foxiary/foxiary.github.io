@@ -57,9 +57,12 @@ h1{margin-top:clamp(20px,5vh,56px);word-spacing:.12em;font-size:clamp(2.5rem,6.2
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-4) var(--space-8);margin-bottom:var(--space-8)}
 h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .find{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4)}
-.find input{appearance:none;flex:1 1 240px;width:240px;min-width:0;height:46px;font:700 1rem/1.2 var(--font-body);color:var(--text);border:3px solid var(--line);border-radius:999px;padding:0 16px 0 44px;box-shadow:5px 6px 0 var(--shade);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a4a' stroke-width='3.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") 14px 50%/20px no-repeat}
-.find input::placeholder{color:var(--text-soft);opacity:1}
-.find input::-webkit-search-cancel-button{appearance:none;width:18px;height:18px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%231d1a4a' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") 50%/contain no-repeat}
+/* lề trái giữ gần 18px vì sakuga-input tính chỗ tung bụi theo lề đó; kính lúp nằm bên phải, gõ chữ thì nhường chỗ cho nút xoá */
+.find sakuga-input{flex:1 1 240px;width:240px;min-width:0;border-radius:999px;--sk-r:999px;--sk-sh:5px 6px 0 var(--shade)}
+.find sakuga-input::part(input){width:100%;height:46px;padding:0 16px;font:700 1rem/1.2 var(--font-body)}
+.find sakuga-input::part(input)::placeholder{color:var(--text-soft);opacity:1}
+.find sakuga-input::part(input):placeholder-shown{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a4a' stroke-width='3.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") calc(100% - 14px) 50%/20px no-repeat}
+.find sakuga-input::part(input)::-webkit-search-cancel-button{appearance:none;width:18px;height:18px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%231d1a4a' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") 50%/contain no-repeat}
 #none{font-weight:700;font-size:1.125rem}
 .page{display:grid;gap:var(--panel-gap)}
 .strip{display:flex}
@@ -175,7 +178,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 </header>
 
 <main class="work wrap" id="du-an">
-  <div class="head"><h2>Chọn một game</h2><div class="find" role="search"><input type="search" id="q" aria-label="Tìm game theo tên" placeholder="Tìm tên game" autocomplete="off" spellcheck="false" enterkeyhint="search"><sakuga-segmented id="filter" options="Tất cả,Tiếng Việt,Tiếng Anh"></sakuga-segmented></div></div>
+  <div class="head"><h2>Chọn một game</h2><div class="find" role="search"><sakuga-input type="search" id="q" label="Tìm game theo tên" placeholder="Tìm tên game"></sakuga-input><sakuga-segmented id="filter" options="Tất cả,Tiếng Việt,Tiếng Anh"></sakuga-segmented></div></div>
   <p id="none" role="status"></p>
   <div class="page" id="page"></div>
 </main>
@@ -221,6 +224,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 
 <script src="sakuga-vfx/button.js"></script>
 <script src="sakuga-vfx/segmented.js"></script>
+<script src="sakuga-vfx/input.js"></script>
 <script src="scenes.js?v=6"></script>
 <script src="guides.js?v=7"></script>
 <script src="notify.js"></script>
@@ -393,6 +397,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   // tìm được cả nền tảng, tên từng vol và tên viết tắt lấy từ repo (CxM, RDF); solid để gõ liền "unlogical", "collarxmalice" vẫn ra
   const keys = all.map(p => ({ has: words([p[2], p[4], p[5].replace(/-(vi|en)\b.*/i, ''), ...(window.GUIDES[p[0]]?.vols || []).map(v => v[0])].join(' ')), solid: solid(p[2]) }));
   const q = $('q'); let want = null;
+  Object.assign(q.shadowRoot.querySelector('input'), { enterKeyHint: 'search', spellcheck: false }); // sakuga-input không nhận hai thuộc tính này
   function sift() {
     const typed = words(q.value), run = solid(q.value); let found = 0;
     document.querySelectorAll('.panel').forEach(b => {
