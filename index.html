@@ -44,6 +44,9 @@ a{color:var(--link);font-weight:700;text-underline-offset:.2em}
 .top nav{display:flex;gap:var(--space-2)}
 .top a,.top button{font:700 .9375rem/1.65 var(--font-body);cursor:pointer;color:var(--text);background:var(--surface);border:3px solid var(--line);border-radius:999px;padding:6px 16px;text-decoration:none}
 .top a:hover,.top button:hover{background:var(--accent)}
+.top sakuga-button,.views sakuga-button{--sk-alt-sh:none;--sk-r:999px;--sk-bw:3px}
+.top sakuga-button::part(button){font:700 .9375rem/1.65 var(--font-body);padding:6px 16px}
+.top sakuga-button[variant]::part(button):hover{background:var(--accent)}
 .top #bell::part(button){width:auto;height:100%;padding:6px 12px;background:var(--surface);border:3px solid var(--line);border-radius:999px;box-shadow:none}
 .top #bell::part(button):hover{background:var(--accent)}
 .top #bell svg{transform-origin:50% 10%}
@@ -128,9 +131,8 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 #dlg-b.on::part(button){background:var(--accent)}#dlg-b.on path:first-child{fill:currentColor}
 .info .meta{font-weight:700;color:var(--text-soft)}
 .views{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.views button{font:700 .9375rem/1.2 var(--font-body);color:var(--text);background:var(--surface);border:3px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer}
-.views button:hover{background:var(--shade)}
-.views button[aria-pressed=true]{background:var(--ink-900);color:var(--paper-0)}
+.views sakuga-button::part(button){font:700 .9375rem/1.2 var(--font-body);padding:8px 15px}
+.views sakuga-button.on[variant]::part(button){background:var(--ink-900);color:var(--paper-0)}
 #dlg-d{display:grid;gap:var(--space-3)}
 #dlg-d ol{margin:0;padding-left:1.5em;display:grid;gap:var(--space-2);line-height:1.55}
 #dlg-d li::marker{font-weight:800;color:var(--link)}
@@ -143,10 +145,12 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 .btn{font:700 1rem/1.2 var(--font-body);color:var(--text);background:var(--btn-bg);border:3px solid var(--btn-line);border-radius:14px;padding:12px 22px;text-decoration:none;cursor:pointer;box-shadow:var(--btn-shadow)}
 .btn:hover{background:var(--shade)}.btn.main{background:var(--accent)}.btn.main:hover{background:var(--lav-300)}
 .btn:active{transform:translate(3px,4px);box-shadow:none}
-/* nút Tải về của Sakuga: cú nổ tràn ra ngoài nằm sau chữ; .sheet cắt phần thừa để hộp không hiện thanh cuộn */
-sakuga-button{--sk-card:var(--accent);--sk-r:14px}
+/* nút Sakuga. Tải về là nút chính: cú nổ tràn ra ngoài nằm sau chữ; .sheet cắt phần thừa để hộp không hiện thanh cuộn. Các nút khác là variant="secondary" */
+sakuga-button{--sk-card:var(--btn-bg);--sk-r:14px}
+sakuga-button:not([variant]),#sub-go,#act-go{--sk-card:var(--accent)}
 sakuga-button::part(button){font:700 1rem/1.2 var(--font-body);padding:12px 26px;white-space:nowrap}
-sakuga-button:has(+ a[hidden]),a.dressed{display:none!important}
+sakuga-button[variant]::part(button):hover{background:var(--shade)}
+.skin:has(+ a[hidden]),a.dressed{display:none!important} /* .skin là nút Sakuga đứng thay cho link .dressed ngay sau nó */
 .sheet,#sub-ok{overflow:clip}.info,#sub-ok{isolation:isolate}
 #dlg-t,#views,#dlg-d,#sub-ok>:not(.acts){position:relative;z-index:1}
 
@@ -168,7 +172,7 @@ sakuga-button:has(+ a[hidden]),a.dressed{display:none!important}
 #sub .pick label:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}
 #sub .hp{position:absolute;left:-9999px}
 #sub .err{color:var(--link);font-weight:700}
-[hidden],.acts:not(:has(>:not([hidden],sakuga-button))){display:none!important}
+[hidden],.acts:not(:has(>:not([hidden],.skin))){display:none!important}
 
 footer{background:var(--ink-900);color:#dcd9ff;padding-block:var(--space-12);font-size:.9375rem}
 footer .wrap{display:grid;gap:var(--space-2)}
@@ -226,8 +230,9 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     <label>Email của bạn<input type="email" name="EMAIL" required autocomplete="email" placeholder="ban@email.com"></label>
     <fieldset class="pick" id="sub-g"><legend>Game bạn muốn theo dõi</legend></fieldset>
     <input class="hp" type="text" name="email_address_check" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="hp" tabindex="-1" aria-hidden="true"></button><!-- có nút submit thật thì Enter trong ô email mới gửi được -->
     <p class="err" id="sub-e" role="alert" hidden></p>
-    <div class="acts"><button class="btn main" id="sub-go">Đăng ký</button><a class="btn sub-dl" target="_blank" rel="noopener">Chỉ tải về</a></div>
+    <div class="acts"><sakuga-button variant="secondary" type="submit" id="sub-go">Đăng ký</sakuga-button><a class="btn sub-dl" target="_blank" rel="noopener">Chỉ tải về</a></div>
   </form>
   <div class="done" id="sub-ok" tabindex="-1" hidden>
     <h3>Còn một bước nữa!</h3>
@@ -237,7 +242,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   <div class="act" id="sub-a" tabindex="-1" aria-live="polite" hidden>
     <h3 id="act-t"></h3>
     <p id="act-p"></p>
-    <div class="acts"><button class="btn main" id="act-go" type="button"></button></div>
+    <div class="acts"><sakuga-button variant="secondary" id="act-go"></sakuga-button></div>
   </div>
 </dialog>
 
@@ -332,8 +337,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     if (g.sw) list.push(['Cài trên Switch', () => steps(g.sw, g.swNote, 'Switch chạy Atmosphère. ')() + `<h4>Cài đúng thì thẻ nhớ có</h4><pre class="tree" tabindex="0">${tree(g.chk)}</pre>${g.chkNote ? `<p class="note">${code(g.chkNote)}</p>` : ''}`]);
     if (g.ryu) list.push(['Cài trên Ryujinx', steps(g.ryu, g.ryuNote, '')]);
     if (g.pc) list.push(['Cài trên PC', steps(g.pc, g.pcNote, '')]);
-    const show = i => { $('dlg-d').innerHTML = list[i][1](); [...$('views').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j)); };
-    $('views').replaceChildren(...list.map(([name], i) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name }); b.onclick = () => show(i); return b; }));
+    const show = i => { $('dlg-d').innerHTML = list[i][1](); [...$('views').children].forEach((b, j) => { b.classList.toggle('on', i === j); b.shadowRoot?.querySelector('button').setAttribute('aria-pressed', i === j); }); };
+    $('views').replaceChildren(...list.map(([name], i) => { const b = document.createElement('sakuga-button'); b.setAttribute('variant', 'secondary'); b.textContent = name; b.addEventListener('click', () => show(i), true); return b; })); // true: hộp đổi chiều cao xong nút mới vẽ hiệu ứng, không thì vẽ lệch chỗ
     show(0);
   }
   function open(p) {
@@ -343,8 +348,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     $('dlg-m').hidden = !(bare && menu.pop); $('dlg-dl').hidden = !$('dlg-m').hidden; // Monochrome Wizard: chọn PC hoặc Switch
     img.hidden = bare || many; $('dlg-4').hidden = !many; $('dlg-4').innerHTML = many ? covers(scene) : ''; $('dlg-4').setAttribute('aria-label', 'Bìa các bản ' + name); $('stage').classList.toggle('bare', bare);
     if (!bare && !many) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
-    dlg.querySelector('.extra')?.remove();
-    if (extra) { const a = Object.assign(document.createElement('a'), { className: 'btn extra', href: extra[1], textContent: extra[0], target: '_blank', rel: 'noopener' }); $('dlg-dl').after(a); }
+    dlg.querySelectorAll('.extra').forEach(x => x.remove());
+    if (extra) { const a = Object.assign(document.createElement('a'), { className: 'btn extra', href: extra[1], textContent: extra[0], target: '_blank', rel: 'noopener' }); $('dlg-dl').after(a); skin(a, 220, 'secondary')?.classList.add('extra'); }
     big.forEach(c => { c.dataset.scene = scene; }); ring(); dlg.showModal(); big.forEach(c => paint(c, clock()));
   }
   let busy = false;
@@ -493,18 +498,25 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   q.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); document.querySelector('.panel:not(.off)')?.focus(); });
   // hộp thoại nằm trên cả trang nên lớp hiệu ứng phải vào trong hộp, đóng hộp thì trả lại
   const lift = to => { const c = document.querySelector('canvas.sakuga-fx'); if (c && c.parentNode !== to) to.append(c); };
-  /* ---- nút Tải về của Sakuga. Link thật vẫn ở đó nhưng ẩn đi: nút nổ xong thì bấm hộ link, nên phần hỏi nhận mail chạy như cũ.
-     Không tải được button.js thì vẫn dùng link thường */
-  if (customElements.get('sakuga-button')) document.querySelectorAll('#dlg-dl,#sub-ok .sub-dl').forEach(a => {
-    const b = document.createElement('sakuga-button'), box = a.closest('dialog'); let busy = false;
-    b.textContent = a.textContent; a.before(b); a.classList.add('dressed');
-    b.addEventListener('pointerdown', () => lift(box));
-    b.addEventListener('click', () => {
-      lift(box); if (busy) return; busy = true;
-      setTimeout(() => { busy = false; if (box.open) a.click(); }, calm.matches ? 0 : 420);
-    });
+  [dlg, sub].forEach(box => {
+    ['pointerdown', 'click'].forEach(t => box.addEventListener(t, () => lift(box)));
     box.addEventListener('close', () => lift(document.body));
   });
+  /* ---- link mặc áo nút Sakuga. Link thật vẫn ở đó nhưng ẩn đi: nút diễn xong (wait, tính bằng ms) thì bấm hộ link, nên phần hỏi nhận mail chạy như cũ.
+     Không tải được button.js thì vẫn dùng link thường */
+  function skin(a, wait, variant) {
+    if (!customElements.get('sakuga-button')) return;
+    const b = document.createElement('sakuga-button'), box = a.closest('dialog'); let busy = false;
+    if (variant) b.setAttribute('variant', variant);
+    b.className = 'skin'; b.textContent = a.textContent; a.before(b); a.classList.add('dressed');
+    b.addEventListener('click', () => {
+      if (busy) return; busy = true;
+      setTimeout(() => { busy = false; if (!box || box.open) a.click(); }, calm.matches ? 0 : wait);
+    });
+    return b;
+  }
+  document.querySelectorAll('#dlg-dl,#sub-ok .sub-dl').forEach(a => skin(a, 420));
+  skin(form.querySelector('.sub-dl'), 220, 'secondary'); skin(document.querySelector('.top a[href="#du-an"]'), 0, 'secondary');
   /* ---- gợi ý của hai nút chuông: sakuga-tooltip */
   if (customElements.get('sakuga-tooltip')) {
     const bells = [$('bell'), $('dlg-b')];
