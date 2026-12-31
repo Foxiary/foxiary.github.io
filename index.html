@@ -171,6 +171,7 @@ sakuga-button[variant]::part(button):hover{background:var(--shade)}
 #sub form,#sub .done,#sub .act{display:grid;gap:var(--space-4);padding:var(--space-8) clamp(18px,4vw,36px)}
 #sub form,#sub .act{overflow:clip} /* lớp vẽ của sakuga-agent-status rộng hơn hộp */
 #sub .acts:has(sakuga-agent-status){justify-content:center}
+#sub .acts:has(sakuga-agent-status)>:not(sakuga-agent-status){display:none} /* đang gửi thì ẩn nút tải về */
 #sub sakuga-agent-status::part(controls){display:none}
 #sub sakuga-agent-status::part(pill){height:48px;font:700 1rem/1 var(--font-body)}
 #sub h3{font-size:clamp(1.375rem,2.6vw,1.75rem)}
@@ -289,7 +290,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/popover.js"></script>
 <script src="sakuga-vfx/tooltip.js"></script>
 <script src="scenes.js?v=6"></script>
-<script src="guides.js?v=13"></script>
+<script src="guides.js?v=14"></script>
 <script src="notify.js"></script>
 <script>
 (() => {
