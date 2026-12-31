@@ -111,8 +111,12 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 .stage{position:relative;display:grid;place-items:center;padding:28px;border-right:var(--panel-line) solid var(--line);overflow:hidden;min-height:400px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .stage .cover{position:relative;max-width:100%;max-height:min(430px,60vh);transform:rotate(-2deg)}
-.info{padding:var(--space-8) clamp(18px,4vw,40px);display:grid;gap:var(--space-4);align-content:start}
+.info{padding:var(--space-8) clamp(18px,4vw,40px);display:grid;gap:var(--space-4);align-content:start;position:relative}
+.info:has(#dlg-b:not([hidden])) h3{padding-right:58px}
 .info h3{font-size:clamp(1.375rem,2.6vw,1.875rem)}
+#dlg-b{position:absolute;top:calc(var(--space-8) - 6px);right:clamp(18px,4vw,40px);width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%}
+#dlg-b svg{transform-origin:50% 10%}#dlg-b:hover svg{animation:ring .5s}
+#dlg-b.on{background:var(--accent)}#dlg-b.on path:first-child{fill:currentColor}
 .info .meta{font-weight:700;color:var(--text-soft)}
 .views{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .views button{font:700 .9375rem/1.2 var(--font-body);color:var(--text);background:var(--surface);border:3px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer}
@@ -191,6 +195,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       <div class="views" id="views" role="group" aria-label="Nội dung"></div>
       <div id="dlg-d" aria-live="polite"></div>
       <div class="acts"><a class="btn main" id="dlg-dl" target="_blank" rel="noopener">Tải về</a><button class="btn" id="dlg-x" type="button">Đóng</button></div>
+      <button class="btn" id="dlg-b" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></button>
     </div>
   </div>
 </dialog>
@@ -317,7 +322,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     if (!bare && !many) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
     dlg.querySelector('.extra')?.remove();
     if (extra) { const a = Object.assign(document.createElement('a'), { className: 'btn extra', href: extra[1], textContent: extra[0], target: '_blank', rel: 'noopener' }); $('dlg-dl').after(a); }
-    big.forEach(c => { c.dataset.scene = scene; }); dlg.showModal(); big.forEach(c => paint(c, clock()));
+    big.forEach(c => { c.dataset.scene = scene; }); ring(); dlg.showModal(); big.forEach(c => paint(c, clock()));
   }
   let busy = false;
   $('page').addEventListener('click', e => {
@@ -338,6 +343,9 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   // các game đã đăng ký trên máy này; 'all' là tất cả ('1' là cách ghi cũ)
   const joined = v => { try { if (v) localStorage.setItem('joined', v.join()); return (localStorage.getItem('joined') || '').replace(/^1$/, 'all').split(',').filter(Boolean); } catch { return []; } };
   const follows = id => joined().some(g => g === 'all' || g === id);
+  // chuông trong hộp chi tiết: tô đậm khi máy này đã đăng ký game đang mở
+  const current = () => all.find(q => q[0] === big[0].dataset.scene);
+  const ring = () => { const p = current(); if (!p) return; const on = follows(p[0]), b = $('dlg-b'); b.classList.toggle('on', on); b.title = on ? 'Đang nhận mail khi có bản mới' : 'Nhận mail khi có bản mới'; b.setAttribute('aria-label', `${b.title}: ${p[2]}`); };
   // chọn "Chỉ tải về" thì 30 ngày sau mới hỏi lại
   const skipped = v => { try { return v ? localStorage.setItem('skipped', Date.now()) : Date.now() - localStorage.getItem('skipped') < 30 * 864e5; } catch { return false; } };
   const picks = () => [...$('sub-g').querySelectorAll('input')];
@@ -345,18 +353,20 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   function subscribe(href, p) {
     const had = joined(), on = p ? [p[0]] : had.length ? had : ['all'];
     $('sub-g').hidden = !!p; picks().forEach(i => { i.checked = on.includes(i.value); });
-    $('sub-p').textContent = `Để lại email, Foxiary sẽ báo cho bạn khi ${p ? p[2] : 'game bạn chọn'} có bản mới.`;
+    $('sub-p').textContent = p && follows(p[0]) ? `Bạn đã đăng ký nhận tin ${p[2]} trên máy này. Muốn dùng email khác hoặc đăng ký lại thì điền bên dưới nhé.` : `Để lại email, Foxiary sẽ báo cho bạn khi ${p ? p[2] : 'game bạn chọn'} có bản mới.`;
     form.hidden = false; $('sub-ok').hidden = $('sub-e').hidden = $('sub-a').hidden = true;
     sub.querySelectorAll('.sub-dl').forEach(a => { a.hidden = !href; if (href) a.href = href; });
     form.querySelector('.sub-x').hidden = !!href;
     sub.showModal();
   }
   if (url) {
-    $('bell').hidden = false;
+    $('bell').hidden = $('dlg-b').hidden = false;
     $('sub-g').insertAdjacentHTML('beforeend', [['all', , 'Tất cả game'], ...all].map(p => `<label><input type="checkbox" name="GAME" value="${p[0]}">${p[2]}</label>`).join(''));
     $('sub-g').addEventListener('change', e => { if (e.target.checked) picks().forEach(i => { if ((i.value === 'all') !== (e.target.value === 'all')) i.checked = false; }); });
     $('bell').addEventListener('click', () => subscribe());
-    $('dlg-dl').addEventListener('click', e => { const p = all.find(q => q[0] === big[0].dataset.scene); if (follows(p[0]) || skipped()) return; e.preventDefault(); subscribe(e.currentTarget.href, p); });
+    $('dlg-b').addEventListener('click', () => subscribe(null, current()));
+    sub.addEventListener('close', ring);
+    $('dlg-dl').addEventListener('click', e => { const p = current(); if (follows(p[0]) || skipped()) return; e.preventDefault(); subscribe(e.currentTarget.href, p); });
     form.querySelector('.sub-dl').addEventListener('click', () => skipped(true));
     form.addEventListener('submit', async e => {
       e.preventDefault();
