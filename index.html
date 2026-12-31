@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Góc otome của Foxiary</title>
-<meta name="description" content="10 visual novel otome đã dịch, chơi trên Switch và PC.">
+<meta name="description" content="11 visual novel otome đã dịch, chơi trên Switch và PC.">
 <meta property="og:title" content="Góc otome của Foxiary">
-<meta property="og:description" content="10 visual novel otome đã dịch, chơi trên Switch và PC.">
+<meta property="og:description" content="11 visual novel otome đã dịch, chơi trên Switch và PC.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-112 -238 152 152'%3E%3Cg stroke='%231d1a4a' stroke-width='9' stroke-linejoin='round' fill='%23fff'%3E%3Cpath d='M-12-172C-6-196 8-214 20-222C28-200 28-174 20-152Z'/%3E%3Cpath d='M-98-128C-84-144-74-156-64-164C-66-186-62-208-54-222C-38-210-26-194-20-178C6-178 26-160 26-138C26-112 0-96-26-98C-54-98-80-112-98-128Z'/%3E%3C/g%3E%3Cpath fill='%23ffb9d3' d='M-52-172C-54-186-52-196-50-200C-42-192-36-184-32-176Z'/%3E%3Cg fill='%231d1a4a'%3E%3Ccircle cx='-94' cy='-128' r='9'/%3E%3Cellipse cx='-50' cy='-143' rx='9' ry='13'/%3E%3C/g%3E%3Cellipse cx='-22' cy='-122' rx='12' ry='7' fill='%23ff7fae'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,7 +62,7 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .find input::-webkit-search-cancel-button{appearance:none;width:18px;height:18px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%231d1a4a' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") 50%/contain no-repeat}
 #none{font-weight:700;font-size:1.125rem}
 .page{display:grid;gap:var(--panel-gap)}
-.strip{display:flex;position:relative}
+.strip{display:flex}
 .panel{appearance:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;flex:var(--f,1) 1 0;min-width:0;height:var(--panel-h);background:var(--line);clip-path:var(--clip);transition:opacity .25s,filter .25s}
 .panel+.panel{margin-left:calc(var(--panel-gap) - var(--panel-slant))}
 .panel .art{position:absolute;inset:var(--panel-line);clip-path:var(--clip);overflow:hidden}
@@ -71,14 +71,14 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .panel:hover canvas,.panel:focus-visible canvas{transform:scale(1.07)}
 .strip .panel{--s:var(--panel-slant);--clip:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
 .strip .panel:first-child{--clip:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
-.strip .panel:last-of-type{--clip:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
+.strip .panel:last-child{--clip:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
 .strip:nth-child(even) .panel{--clip:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,var(--s) 100%)}
 .strip:nth-child(even) .panel:first-child{--clip:polygon(0 0,calc(100% - var(--s)) 0,100% 100%,0 100%)}
-.strip:nth-child(even) .panel:last-of-type{--clip:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
+.strip:nth-child(even) .panel:last-child{--clip:polygon(0 0,100% 0,100% 100%,var(--s) 100%)}
 .cover{display:block;border:4px solid var(--line);border-radius:6px;background:var(--surface);box-shadow:7px 8px 0 rgb(29 26 74 / .55)}
 .panel .cover{position:absolute;top:6%;right:calc(var(--panel-slant) + 14px);height:76%;width:auto;transform:rotate(3deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .strip:nth-child(even) .panel .cover{transform:rotate(-3deg)}
-.strip .panel:last-of-type .cover{right:26px}
+.strip .panel:last-child .cover{right:26px}
 .strip .panel:hover .cover,.strip .panel:focus-visible .cover{transform:rotate(0) scale(1.05)}
 .panel .fan{position:absolute;top:6%;height:76%;left:22px;right:calc(var(--panel-slant) + 18px);display:flex}
 .panel .fan.n2{left:26%}
@@ -98,8 +98,6 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .panel:hover .cap span,.panel:focus-visible .cap span{color:var(--text)}
 .panel:focus-visible{outline:0}.panel:focus-visible .cap{outline:4px solid var(--line);outline-offset:3px}
 .panel.off{opacity:.16;filter:grayscale(1)}
-.go{position:absolute;z-index:1;left:18px;top:18px;font-size:.9375rem;padding:8px 14px}
-.strip:has(.panel:first-child.off) .go{display:none}
 
 /* hộp chi tiết */
 dialog{width:min(920px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:var(--panel-line) solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:10px 12px 0 var(--lav-500);overflow:auto}
@@ -158,7 +156,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   .strip{flex-direction:column;gap:var(--panel-gap)}.panel.off{display:none}
   .panel{flex:none;width:100%}.panel+.panel{margin-left:0}
   .strip:nth-child(even) .panel:not(:first-child) .cap{left:18px}
-  .panel .cover,.strip .panel:last-of-type .cover{right:20px}
+  .panel .cover,.strip .panel:last-child .cover{right:20px}
   .sheet{grid-template-columns:1fr}
   .stage{min-height:0;padding:20px;border-right:0;border-bottom:var(--panel-line) solid var(--line)}
   .stage .cover{max-height:25vh}.four:not([hidden]){display:flex;justify-content:center;gap:8px;width:100%;max-width:100%}.four span{width:calc(25% - 6px)}.stage.bare{height:28vh}
@@ -172,7 +170,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   <div class="wrap">
     <div class="top"><b>Foxiary</b><nav aria-label="Mục lục"><a href="#du-an">Dự án</a><button type="button" id="bell" aria-haspopup="dialog" aria-label="Nhận mail khi có bản mới" title="Nhận mail khi có bản mới" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></button></nav></div>
     <h1>Góc otome của Foxiary</h1>
-    <p class="lede"><span>10 visual novel đã dịch, chơi trên Switch và PC</span></p>
+    <p class="lede"><span>11 visual novel đã dịch, chơi trên Switch và PC</span></p>
   </div>
 </header>
 
@@ -223,13 +221,13 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 
 <script src="sakuga-vfx/button.js"></script>
 <script src="sakuga-vfx/segmented.js"></script>
-<script src="scenes.js?v=5"></script>
-<script src="guides.js?v=6"></script>
+<script src="scenes.js?v=6"></script>
+<script src="guides.js?v=7"></script>
 <script src="notify.js"></script>
 <script>
 (() => {
   const V = 'Việt hoá', E = 'Anh hoá', $ = id => document.getElementById(id), fx = window.SakugaFX;
-  // mỗi hàng là một dải khung: [cảnh, tỉ lệ rộng, tên, ngôn ngữ, nền tảng, repo, cốt truyện, link thêm (hiện cả trên ô nếu là ô đầu hàng)]
+  // mỗi hàng là một dải khung: [cảnh, tỉ lệ rộng, tên, ngôn ngữ, nền tảng, repo, cốt truyện, link thêm]
   const strips = [[
     ['hana', 1.35, 'Hana Awase New Moon', V, 'Switch, đủ 4 vol', 'hana-awase-vi', 'Ở học viện Kasen, những lá bài hoa hanafuda có sức mạnh thật, nhưng chỉ một số ít người gọi được. Năm học viên mạnh nhất được cả trường tôn kính. Một cô gái bước vào thế giới ấy, lấy lời nguyện của mình làm hoa nở. Mỗi vol kể một hướng đi khác của câu chuyện.'],
     ['reine', 1, 'Reine des Fleurs', V, 'Switch', 'RDF', 'Thế giới sống nhờ Ân sủng của nữ thần, truyền qua từng đời Reine. Sau nhiều đời để trống ngôi, Violette ra đời và chọn bốn hiệp sĩ theo tục lệ. Nhưng họ đã quen sống không có Reine và không chịu mở lòng. Muốn cứu thế giới, cô phải giành được niềm tin của họ.']
@@ -241,14 +239,16 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     ['virche', 1.4, 'Virche Evermore', V, 'Switch, -\u2060ErroR Salvation-', 'VE-ES', 'Trên đảo quốc Arpéchéle phủ đầy hoa bỉ ngạn đen, không ai sống quá 23 tuổi. Người ta chống lại lời nguyền bằng cách chép ký ức sang bản sao của mình. Một cô gái bị gọi là Tử Thần, vì ai thân với cô cũng chết sớm, gặp Người Gác Cái Chết và lần theo sự thật. -\u2060EpiC:Lycoris- là fandisc, kể thêm sau câu chuyện chính.'],
     ['side', 1, 'Side Kicks! beyond', E, 'Switch', 'SideKicks-EN', 'Ma tuý Ripcord đang lan khắp Sakrada, một thành phố đầy nắng ở California. Cảnh sát lập ra Side Kicks, đội điều tra gồm toàn người có biệt tài: vận động viên, chuyên gia tâm lý tội phạm, hacker, người nhớ mọi thứ từng thấy. Inori được mời vào đội vì cô nhìn thấy tương lai trong mơ.']
   ], [
-    ['alice', 1, 'Shiro to Kuro no Alice', E, 'Switch', 'Alice-EN', 'Một ngày mưa, nữ sinh Airi bị chàng trai lạ tự xưng là Thỏ Đen đưa sang Thế giới Đen để làm nữ hoàng. Cùng lúc đó, nữ hoàng Luna phải chạy khỏi cuộc đảo chính và lánh sang Thế giới Trắng. Hai cô gái, hai thế giới hoán đổi cho nhau.'],
+    ['magia', 1.15, 'Trouble Magia', E, 'Switch', 'Trouble-Magia-EN', 'Lucia mang một lời nguyền khiến cô bất chợt hoá thành động vật. Muốn giải nó, cô giấu chuyện này và sang Rivel, trường phép thuật danh giá của vương quốc Eldiel, học để làm hiệp sĩ phép thuật. Mới nhập học, cô đã lạc vào khu rừng cấm và bị hội học sinh để mắt tới.', ['Walkthrough', 'https://foxiary.github.io/Trouble-Magia-EN/']],
+    ['alice', 1, 'Shiro to Kuro no Alice', E, 'Switch', 'Alice-EN', 'Một ngày mưa, nữ sinh Airi bị chàng trai lạ tự xưng là Thỏ Đen đưa sang Thế giới Đen để làm nữ hoàng. Cùng lúc đó, nữ hoàng Luna phải chạy khỏi cuộc đảo chính và lánh sang Thế giới Trắng. Hai cô gái, hai thế giới hoán đổi cho nhau.']
+  ], [
     ['cxm', 1, 'Collar×Malice và -\u2060Unlimited-', V, 'Switch', 'CxM-VI', 'Shinjuku chìm trong chuỗi án mạng mang tên X-Day. Một nữ cảnh sát trẻ bị tấn công giữa đêm, tỉnh dậy với chiếc vòng cổ chứa độc có thể kích hoạt từ xa. Để gỡ nó, cô bắt tay với một nhóm cựu cảnh sát đáng ngờ và tự mình phá án.'],
     ['ul', 1.15, 'UN:LOGICAL', V, 'Switch', 'ul-vi-patch', 'UN:LOGICAL là trò chơi thực tế ảo chỉ dành cho người được mời, nơi xúc giác, vị giác và cả cơn đau đều như thật. Những thiên thần tập sự đáng yêu chờ sẵn để đón người chơi. Nhưng ai vào vì tiền thưởng cũng sớm bị tác dụng phụ của trò chơi đe doạ.']
   ]];
   const all = strips.flat();
   const SETS = { hana: ['hana1', 'hana2', 'hana3', 'hana4'], virche: ['virche', 'virche2'] }; // nhiều game chung một ô
   const covers = s => SETS[s].map(n => `<span><img class="cover" src="covers/${n}.jpg" alt=""></span>`).join('');
-  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}${s[0][7] ? `<a class="btn go" href="${s[0][7][1]}" target="_blank" rel="noopener">${s[0][7][0]}</a>` : ''}</div>`).join('');
+  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}</div>`).join('');
 
   /* ---- vẽ cảnh: chỉ khung đang hiện, 12 hình mỗi giây */
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), seen = new Set();
