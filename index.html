@@ -150,7 +150,7 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 #sub .pick label:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}
 #sub .hp{position:absolute;left:-9999px}
 #sub .err{color:var(--link);font-weight:700}
-[hidden]{display:none!important}
+[hidden],.acts:not(:has(>:not([hidden]))){display:none!important}
 
 footer{background:var(--ink-900);color:#dcd9ff;padding-block:var(--space-12);font-size:.9375rem}
 footer .wrap{display:grid;gap:var(--space-2)}
@@ -164,6 +164,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   .panel{flex:none;width:100%}.panel+.panel{margin-left:0}
   .strip:nth-child(even) .panel:not(:first-child) .cap{left:18px}
   .panel .cover,.strip .panel:last-child .cover{right:20px}
+  dialog{max-height:calc(100dvh - 128px)} /* chừa chỗ để chạm ra ngoài mà đóng */
   .sheet{grid-template-columns:1fr}
   .stage{min-height:0;padding:20px;border-right:0;border-bottom:var(--panel-line) solid var(--line)}
   .stage .cover{max-height:25vh}.four:not([hidden]){display:flex;justify-content:center;gap:8px;width:100%;max-width:100%}.four span{width:calc(25% - 6px)}.stage.bare{height:28vh}
@@ -194,7 +195,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       <h3 id="dlg-t"></h3>
       <div class="views" id="views" role="group" aria-label="Nội dung"></div>
       <div id="dlg-d" aria-live="polite"></div>
-      <div class="acts"><a class="btn main" id="dlg-dl" target="_blank" rel="noopener">Tải về</a><button class="btn" id="dlg-x" type="button">Đóng</button></div>
+      <div class="acts"><a class="btn main" id="dlg-dl" target="_blank" rel="noopener">Tải về</a></div>
       <button class="btn" id="dlg-b" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></button>
     </div>
   </div>
@@ -208,17 +209,17 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     <fieldset class="pick" id="sub-g"><legend>Game bạn muốn theo dõi</legend></fieldset>
     <input class="hp" type="text" name="email_address_check" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="err" id="sub-e" role="alert" hidden></p>
-    <div class="acts"><button class="btn main" id="sub-go">Đăng ký</button><a class="btn sub-dl" target="_blank" rel="noopener">Chỉ tải về</a><button class="btn sub-x" type="button">Đóng</button></div>
+    <div class="acts"><button class="btn main" id="sub-go">Đăng ký</button><a class="btn sub-dl" target="_blank" rel="noopener">Chỉ tải về</a></div>
   </form>
   <div class="done" id="sub-ok" tabindex="-1" hidden>
     <h3>Còn một bước nữa!</h3>
     <p>Bạn mở hộp thư và bấm link xác nhận nhé. Không thấy mail thì xem thử mục spam. Nếu đã xác nhận từ trước thì bạn không cần làm gì thêm.</p>
-    <div class="acts"><a class="btn main sub-dl" target="_blank" rel="noopener">Tải về</a><button class="btn sub-x" type="button">Đóng</button></div>
+    <div class="acts"><a class="btn main sub-dl" target="_blank" rel="noopener">Tải về</a></div>
   </div>
   <div class="act" id="sub-a" tabindex="-1" aria-live="polite" hidden>
     <h3 id="act-t"></h3>
     <p id="act-p"></p>
-    <div class="acts"><button class="btn main" id="act-go" type="button"></button><button class="btn sub-x" type="button">Đóng</button></div>
+    <div class="acts"><button class="btn main" id="act-go" type="button"></button></div>
   </div>
 </dialog>
 
@@ -335,7 +336,6 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     fx.sfx('don', x + 10, y - 70, { size: 150, col: '#ff5fa8', edge: '#ffffff' });
     setTimeout(() => { busy = false; open(p); }, 420);
   });
-  $('dlg-x').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
   /* ---- nhận mail khi có bản mới: nút trên đầu trang và khi bấm Tải về */
@@ -359,7 +359,6 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     $('sub-p').textContent = p && follows(p[0]) ? `Bạn đã đăng ký nhận tin ${p[2]} trên máy này. Muốn dùng email khác hoặc đăng ký lại thì điền bên dưới nhé.` : p && waits(p[0]) ? `Bạn đã đăng ký nhận tin ${p[2]}, chỉ còn bấm link xác nhận trong mail. Đã xác nhận ở máy khác thì không cần làm gì thêm. Nhập sai email thì điền lại bên dưới nhé.` : `Để lại email, Foxiary sẽ báo cho bạn khi ${p ? p[2] : 'game bạn chọn'} có bản mới.`;
     form.hidden = false; $('sub-ok').hidden = $('sub-e').hidden = $('sub-a').hidden = true;
     sub.querySelectorAll('.sub-dl').forEach(a => { a.hidden = !href; if (href) a.href = href; });
-    form.querySelector('.sub-x').hidden = !!href;
     sub.showModal();
   }
   if (url) {
@@ -407,7 +406,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       if (!sub.open) sub.showModal();
     };
     addEventListener('hashchange', fromMail); fromMail();
-    sub.addEventListener('click', e => { if (e.target === sub || e.target.closest('.sub-x, .sub-dl')) sub.close(); });
+    sub.addEventListener('click', e => { if (e.target === sub || e.target.closest('.sub-dl')) sub.close(); });
   }
 
   /* ---- tìm theo tên và lọc theo ngôn ngữ: ô không khớp thì mờ đi, hàng không còn ô nào thì ẩn */
