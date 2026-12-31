@@ -268,7 +268,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/popover.js"></script>
 <script src="sakuga-vfx/tooltip.js"></script>
 <script src="scenes.js?v=6"></script>
-<script src="guides.js?v=11"></script>
+<script src="guides.js?v=12"></script>
 <script src="notify.js"></script>
 <script>
 (() => {
@@ -351,11 +351,39 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     $('views').replaceChildren(...list.map(([name], i) => { const b = document.createElement('sakuga-button'); b.setAttribute('variant', 'secondary'); b.textContent = name; b.addEventListener('click', () => show(i), true); return b; })); // true: hộp đổi chiều cao xong nút mới vẽ hiệu ứng, không thì vẽ lệch chỗ
     show(0);
   }
+  /* ---- link tải: hỏi GitHub file của bản mới nhất để bấm là tải luôn. Không hỏi được (mất mạng, hết lượt hỏi) thì mở trang release */
+  const asked = {}, page = repo => `https://github.com/Foxiary/${repo}/releases`;
+  // trả về { vol: [link, …] }, game không chia vol thì chỉ có khoá ''. Mỗi vol lấy ở bản mới nhất có vol đó
+  async function ask(repo) {
+    const r = await fetch(`https://api.github.com/repos/Foxiary/${repo}/releases?per_page=30`, { signal: AbortSignal.timeout(6000) }), out = {};
+    if (!r.ok) throw r.status;
+    for (const { assets } of (await r.json()).sort((a, b) => b.published_at.localeCompare(a.published_at))) {
+      const now = {};
+      for (const { name, browser_download_url: link } of assets) if (/\.(zip|7z)(\.\d+)?$/i.test(name)) (now[name.match(/-vol(\d+)/i)?.[1] || ''] ??= []).push(link);
+      // nhiều file mà không phải các phần của một file nén thì không đoán, để người tải tự chọn ở trang release
+      for (const k in now) out[k] ??= now[k].length < 2 || now[k].every(l => /\.\d+$/.test(l)) ? now[k].sort() : [];
+    }
+    return out;
+  }
+  const files = (repo, vol = '') => (asked[repo] ??= ask(repo)).then(o => o[vol]?.length ? o[vol] : [page(repo)], () => { delete asked[repo]; return [page(repo)]; });
+  // gắn link cho một nút tải: file thì tải ngay tại trang, còn lại mở thẻ mới
+  const aim = (a, links) => { a.links = links; a.href = links[0]; links[0].includes('/releases/download/') ? a.removeAttribute('target') : a.target = '_blank'; };
+  // game phải chọn trước khi tải: [chữ trên nút, hàm trả về link]. Không tải được popover.js thì dùng link thường
+  function choices([scene, , , , , repo]) {
+    const g = GUIDES[scene];
+    if (scene === 'mono') return [['PC', () => files(repo)], ['Switch', g.swLink ? () => [g.swLink] : window.NOTIFY?.form && (() => null)]];
+    if (g.parts) return [[`Cả gói (${g.parts})`, () => files(repo)], ['Từng phần', () => [page(repo)]]];
+    const vols = (g.vols || []).map(([v, s]) => s === 'Đã có' && v.match(/^Vol\. (\d+)/)).filter(Boolean);
+    return vols.length > 1 ? vols.map(([name, n]) => [name, () => files(repo, n)]) : null;
+  }
+  let load = null; // đang chờ GitHub trả lời cho nút Tải về
   function open(p) {
     const [scene, , name, , , repo, text, extra] = p, img = $('dlg-c'), bare = scene === 'mono', many = !!SETS[scene];
     $('dlg-t').textContent = name; views(scene, text);
-    $('dlg-dl').href = 'https://github.com/Foxiary/' + repo + '/releases';
-    $('dlg-m').hidden = !(bare && menu.pop); $('dlg-dl').hidden = !$('dlg-m').hidden; // Monochrome Wizard: chọn PC hoặc Switch
+    const list = menu.pop && choices(p), dl = $('dlg-dl');
+    menu.hidden = !list; dl.hidden = !!list; aim(dl, [page(repo)]);
+    if (list) menu.fill(list);
+    const got = load = files(repo).then(links => { if (load !== got) return; load = null; if (!list && links.length < 2) aim(dl, links); });
     img.hidden = bare || many; $('dlg-4').hidden = !many; $('dlg-4').innerHTML = many ? covers(scene) : ''; $('dlg-4').setAttribute('aria-label', 'Bìa các bản ' + name); $('stage').classList.toggle('bare', bare);
     if (!bare && !many) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
     dlg.querySelectorAll('.extra').forEach(x => x.remove());
@@ -375,17 +403,30 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
-  /* ---- nút Tải về của Monochrome Wizard: sakuga-popover với hai lựa chọn. cả hai đều bấm hộ link thật. Link Switch điền ở swLink trong guides.js, để trống thì mở hộp nhận mail */
+  /* ---- nút Tải về của game phải chọn trước: sakuga-popover. Chọn xong thì bấm hộ link thật. Monochrome Wizard: link Switch điền ở swLink trong guides.js, để trống thì mở hộp nhận mail */
   const menu = $('dlg-m');
   if (menu.pop) { // không tải được popover.js thì vẫn dùng link thường
-    const [pc, sw, spare] = menu.items, look = new CSSStyleSheet();
+    const look = new CSSStyleSheet();
     look.replaceSync(`.trig{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;width:100%;justify-content:center;padding:13px 0;background:var(--sk-acc);white-space:nowrap}
-      .pop{width:100%;scroll-margin:18px}.item{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;padding:11px 16px}.item:disabled{cursor:default}`);
+      .pop{width:100%;scroll-margin:18px}.pop.two{display:grid;grid-template-columns:1fr 1fr}.item{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;padding:11px 16px;white-space:nowrap}.item:disabled{cursor:default}`);
     menu.root.adoptedStyleSheets.push(look);
-    // bộ gốc viết sẵn ba mục mẫu
-    spare.remove(); pc.textContent = 'PC'; sw.textContent = 'Switch'; sw.disabled = !GUIDES.mono.swLink && !window.NOTIFY?.form;
-    pc.classList.remove('active'); menu.pop.inert = true;
-    [menu.pop, pc, sw].forEach(x => x.removeAttribute('role'));
+    menu.pop.inert = true; menu.pop.removeAttribute('role');
+    menu.fill = list => { // thay ba mục mẫu viết sẵn trong bộ gốc
+      menu.pop.classList.toggle('two', list.length > 2);
+      menu.pop.replaceChildren(...list.map(([text, links]) => {
+        const b = Object.assign(document.createElement('button'), { type: 'button', className: 'item', textContent: text, disabled: !links });
+        b.addEventListener('click', () => {
+          menu.close(); menu.trig.focus();
+          const p = current(), wait = new Promise(r => setTimeout(r, calm.matches ? 0 : 400));
+          Promise.all([links(), wait]).then(([l]) => {
+            if (!dlg.open || current() !== p) return;
+            if (!l) return subscribe(null, p);
+            aim($('dlg-dl'), l); load = null; $('dlg-dl').click();
+          });
+        });
+        return b;
+      }));
+    };
     // đặt thẳng trạng thái, không qua hiệu ứng
     const set = on => { menu.setClip(on ? 1 : 0); menu.pop.classList.toggle('vis', on); menu.pop.classList.toggle('ready', on); };
     menu.addEventListener('click', () => { if (!menu._open) menu.pop.scrollIntoView({ block: 'nearest' }); }, true);
@@ -393,12 +434,6 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       menu.pop.inert = !e.detail.open;
       if (calm.matches) return set(e.detail.open); // máy bật giảm chuyển động thì bộ gốc không tự mở
       const c = document.querySelector('.sakuga-fx'); if (c && c.parentNode !== dlg) dlg.append(c); // đưa hiệu ứng lên trên hộp
-    });
-    menu.addEventListener('action', e => {
-      menu.items.forEach(x => x.classList.remove('active')); menu.trig.focus();
-      const link = e.detail.action === 'PC' ? `https://github.com/Foxiary/${current()[5]}/releases` : GUIDES.mono.swLink;
-      const go = () => { if (!link) return subscribe(null, current()); $('dlg-dl').href = link; $('dlg-dl').click(); };
-      calm.matches ? go() : setTimeout(() => { if (dlg.open) go(); }, 400);
     });
     dlg.addEventListener('click', e => { if (dlg.open && !menu.contains(e.target)) menu.close(); });
     dlg.addEventListener('keydown', e => { if (e.key === 'Escape' && menu._open) { e.preventDefault(); menu.close(); menu.trig.focus(); } });
@@ -423,12 +458,12 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const skipped = v => { try { return v ? localStorage.setItem('skipped', Date.now()) : Date.now() - localStorage.getItem('skipped') < 30 * 864e5; } catch { return false; } };
   const picks = () => [...$('sub-g').querySelectorAll('input')];
   // bấm từ nút Tải về thì chỉ theo dõi game đó, bấm chuông thì chọn trong danh sách
-  function subscribe(href, p) {
+  function subscribe(links, p) {
     const had = joined(), on = p ? [p[0]] : had.length ? had : ['all'];
     $('sub-g').hidden = !!p; picks().forEach(i => { i.checked = on.includes(i.value); });
     $('sub-p').textContent = p && follows(p[0]) ? `Bạn đã đăng ký nhận tin ${p[2]} trên máy này. Muốn dùng email khác hoặc đăng ký lại thì điền bên dưới nhé.` : p && waits(p[0]) ? `Bạn đã đăng ký nhận tin ${p[2]}, chỉ còn bấm link xác nhận trong mail. Đã xác nhận ở máy khác thì không cần làm gì thêm. Nhập sai email thì điền lại bên dưới nhé.` : `Để lại email, Foxiary sẽ báo cho bạn khi ${p ? p[2] : 'game bạn chọn'} có bản mới.`;
     form.hidden = false; $('sub-ok').hidden = $('sub-e').hidden = $('sub-a').hidden = true;
-    sub.querySelectorAll('.sub-dl').forEach(a => { a.hidden = !href; if (href) a.href = href; });
+    sub.querySelectorAll('.sub-dl').forEach(a => { a.hidden = !links; if (links) aim(a, links); });
     sub.showModal();
   }
   // lúc gửi: thay nút bằng sakuga-agent-status; gọi hàm trả về khi có kết quả
@@ -438,6 +473,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     btn.hidden = true; btn.before(el); say('streaming', 'Đang gửi…'); lift(sub); requestAnimationFrame(() => el.isConnected && lift(sub));
     return async ok => { if (ok) { say('done', 'Đã gửi'); await new Promise(r => setTimeout(r, 1000)); } el.remove(); btn.hidden = false; lift(document.body); };
   }
+  $('dlg-dl').addEventListener('click', e => { if (load) { e.preventDefault(); e.stopImmediatePropagation(); load.then(() => { if (dlg.open) e.target.click(); }); } });
   if (url) {
     $('bell').hidden = $('dlg-b').hidden = false;
     $('sub-g').insertAdjacentHTML('beforeend', [['all', , 'Tất cả game'], ...all].map(p => `<label><input type="checkbox" name="GAME" value="${p[0]}">${p[2]}</label>`).join(''));
@@ -446,7 +482,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     $('dlg-b').addEventListener('click', () => subscribe(null, current()));
     sub.addEventListener('close', ring);
     addEventListener('storage', ring); // xác nhận ở thẻ khác thì chuông đổi màu luôn
-    $('dlg-dl').addEventListener('click', e => { const p = current(); if (follows(p[0]) || waits(p[0]) || skipped()) return; e.preventDefault(); subscribe(e.currentTarget.href, p); });
+    $('dlg-dl').addEventListener('click', e => { const p = current(); if (follows(p[0]) || waits(p[0]) || skipped()) return; e.preventDefault(); subscribe(e.currentTarget.links, p); });
     form.querySelector('.sub-dl').addEventListener('click', () => skipped(true));
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -526,6 +562,12 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     return b;
   }
   document.querySelectorAll('#dlg-dl,#sub-ok .sub-dl').forEach(a => skin(a, 420));
+  // gói chia nhiều phần: một lần bấm tải hết, mỗi phần một khung ẩn. Trình duyệt sẽ hỏi có cho tải nhiều file không
+  document.querySelectorAll('#dlg-dl,.sub-dl').forEach(a => a.addEventListener('click', e => {
+    if (e.defaultPrevented || !(a.links?.length > 1)) return;
+    e.preventDefault();
+    a.links.forEach((src, i) => setTimeout(() => { const f = Object.assign(document.createElement('iframe'), { src, hidden: true }); document.body.append(f); setTimeout(() => f.remove(), 60e3); }, i * 800));
+  }));
   skin(form.querySelector('.sub-dl'), 220, 'secondary'); skin(document.querySelector('.top a[href="#du-an"]'), 0, 'secondary');
   /* ---- gợi ý của hai nút chuông: sakuga-tooltip */
   if (customElements.get('sakuga-tooltip')) {

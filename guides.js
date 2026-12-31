@@ -1,5 +1,6 @@
 // Hướng dẫn cài theo file hướng dẫn trong gói phát hành của từng game (đối chiếu ngày 23/12/2026).
 // need: bản game cần có; sw / ryu / pc: các bước, chữ trong `…` là đường dẫn hoặc tên file; swNote / ryuNote: lưu ý.
+// parts: gói chia nhiều phần thì ghi tổng dung lượng, nút Tải về sẽ cho chọn tải cả gói hoặc từng phần.
 // chk: file phải có trong thẻ nhớ sau khi cài, tính từ sd:/atmosphere/ (đối chiếu với danh sách file trong gói); phần sau dấu | là chú thích.
 window.GUIDES = (() => {
   const SD = 'thư mục gốc của thẻ nhớ', QUIT = 'Tắt hẳn game rồi mở lại.';
@@ -51,6 +52,7 @@ window.GUIDES = (() => {
       chkNote: '`exefs/main` nằm nhầm thư mục sẽ làm game đen màn hình.',
       ryu: ['Trong Ryujinx, vào File > Open Ryujinx Folder, mở thư mục `sdcard`.', 'Giải nén, chép thư mục `atmosphere` vào `sdcard`, chọn gộp.', 'Mở game. Ở màn chọn, bên trái là game gốc, bên phải là Twilight line.'] },
     cxm: { need: 'Bản Nhật. Gói này thay cho bản Việt hoá 2021, không bật cùng lúc.',
+      parts: '9 GB',
       sw: ['Tải đủ 7 phần vào cùng một thư mục, mở file `.001` bằng 7-Zip để giải nén.', 'Chép `CxM-VI/exefs/main` vào `sd:/atmosphere/contents/01002B400E9DA000/exefs/`.', 'Chép thư mục `CxM-VI/romfs` vào `sd:/atmosphere/contents/01002B400E9DA000/`.', 'Chép thư mục `exefs_patches/CxM-VI` vào `sd:/atmosphere/exefs_patches/`.', QUIT], swNote: 'Gói nặng khoảng 9 GB.',
       chk: ['contents/01002B400E9DA000/exefs/main', 'contents/01002B400E9DA000/romfs/CONTENTS/|7 file .cpk', 'contents/01002B400E9DA000/romfs/SaveUtil/', 'exefs_patches/CxM-VI/35A63D7324938B769B50BCA46B1966F3A4EC5ACD.ips'],
       chkNote: 'Nếu thấy `01002B400E9DA000/CxM-VI` thì bạn đã chép thừa một tầng, hãy chép lại theo sơ đồ trên.',
