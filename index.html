@@ -137,6 +137,7 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 /* nút Tải về của Aura Clash: khung chỉ to bằng nút, hiệu ứng tràn ra ngoài nằm sau chữ và không chặn bấm; .sheet cắt phần thừa để hộp không hiện thanh cuộn */
 aura-button{width:176px;height:50px;pointer-events:none}
 .acts:has(aura-button){margin-top:52px}
+.acts:has(#dlg-m:not([hidden])){margin-top:var(--space-3)}
 aura-button:has(+ a[hidden]),a.dressed{display:none!important}
 .sheet,#sub-ok{overflow:clip}.info,#sub-ok{isolation:isolate}
 #dlg-t,#views,#dlg-d,#sub-ok>:not(.acts){position:relative;z-index:1}
@@ -204,7 +205,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       <h3 id="dlg-t"></h3>
       <div class="views" id="views" role="group" aria-label="Nội dung"></div>
       <div id="dlg-d" aria-live="polite"></div>
-      <div class="acts"><a class="btn main" id="dlg-dl" target="_blank" rel="noopener">Tải về</a></div>
+      <div class="acts"><a class="btn main" id="dlg-dl" target="_blank" rel="noopener">Tải về</a><sakuga-popover id="dlg-m" label="Tải về" hidden></sakuga-popover></div>
       <button class="btn" id="dlg-b" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></button>
     </div>
   </div>
@@ -241,8 +242,9 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/segmented.js"></script>
 <script src="sakuga-vfx/input.js"></script>
 <script src="sakuga-vfx/agent-status.js"></script>
+<script src="sakuga-vfx/popover.js"></script>
 <script src="scenes.js?v=6"></script>
-<script src="guides.js?v=8"></script>
+<script src="guides.js?v=9"></script>
 <script src="notify.js"></script>
 <script>
 (() => {
@@ -329,6 +331,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     const [scene, , name, , , repo, text, extra] = p, img = $('dlg-c'), bare = scene === 'mono', many = !!SETS[scene];
     $('dlg-t').textContent = name; views(scene, text);
     $('dlg-dl').href = 'https://github.com/Foxiary/' + repo + '/releases';
+    $('dlg-m').hidden = !(bare && menu.pop); $('dlg-dl').hidden = !$('dlg-m').hidden; // Monochrome Wizard: chọn PC hoặc Switch
     img.hidden = bare || many; $('dlg-4').hidden = !many; $('dlg-4').innerHTML = many ? covers(scene) : ''; $('dlg-4').setAttribute('aria-label', 'Bìa các bản ' + name); $('stage').classList.toggle('bare', bare);
     if (!bare && !many) { img.src = 'covers/' + scene + '.jpg'; img.alt = 'Bìa ' + name; }
     dlg.querySelector('.extra')?.remove();
@@ -347,6 +350,39 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     setTimeout(() => { busy = false; open(p); }, 420);
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+  /* ---- nút Tải về của Monochrome Wizard: sakuga-popover với hai lựa chọn. cả hai đều bấm hộ link thật. Link Switch điền ở swLink trong guides.js, để trống thì mở hộp nhận mail */
+  const menu = $('dlg-m');
+  if (menu.pop) { // không tải được popover.js thì vẫn dùng link thường
+    const [pc, sw, spare] = menu.items, look = new CSSStyleSheet();
+    look.replaceSync(`.trig{font:400 1.125rem/1 "Dela Gothic One","Arial Black",sans-serif;width:100%;justify-content:center;padding:13px 0;background:var(--sk-acc);white-space:nowrap}
+      .pop{width:100%;scroll-margin:18px}.item{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;padding:11px 16px}.item:disabled{cursor:default}`);
+    menu.root.adoptedStyleSheets.push(look);
+    // bộ gốc viết sẵn ba mục mẫu
+    spare.remove(); pc.textContent = 'PC'; sw.textContent = 'Switch'; sw.disabled = !GUIDES.mono.swLink && !window.NOTIFY?.form;
+    pc.classList.remove('active'); menu.pop.inert = true;
+    [menu.pop, pc, sw].forEach(x => x.removeAttribute('role'));
+    // đặt thẳng trạng thái, không qua hiệu ứng
+    const set = on => { menu.setClip(on ? 1 : 0); menu.pop.classList.toggle('vis', on); menu.pop.classList.toggle('ready', on); };
+    menu.addEventListener('click', () => { if (!menu._open) menu.pop.scrollIntoView({ block: 'nearest' }); }, true);
+    menu.addEventListener('toggle', e => {
+      menu.pop.inert = !e.detail.open;
+      if (calm.matches) return set(e.detail.open); // máy bật giảm chuyển động thì bộ gốc không tự mở
+      const c = document.querySelector('.sakuga-fx'); if (c && c.parentNode !== dlg) dlg.append(c); // đưa hiệu ứng lên trên hộp
+    });
+    menu.addEventListener('action', e => {
+      menu.items.forEach(x => x.classList.remove('active')); menu.trig.focus();
+      const link = e.detail.action === 'PC' ? `https://github.com/Foxiary/${current()[5]}/releases` : GUIDES.mono.swLink;
+      const go = () => { if (!link) return subscribe(null, current()); $('dlg-dl').href = link; $('dlg-dl').click(); };
+      calm.matches ? go() : setTimeout(() => { if (dlg.open) go(); }, 400);
+    });
+    dlg.addEventListener('click', e => { if (dlg.open && !menu.contains(e.target)) menu.close(); });
+    dlg.addEventListener('keydown', e => { if (e.key === 'Escape' && menu._open) { e.preventDefault(); menu.close(); menu.trig.focus(); } });
+    dlg.addEventListener('close', () => {
+      menu.seq++; menu._open = false; menu.pop.inert = true; menu.trig.setAttribute('aria-expanded', 'false'); set(false);
+      const c = dlg.querySelector('.sakuga-fx'); if (c) document.body.append(c);
+    });
+  }
 
   /* ---- nhận mail khi có bản mới: nút trên đầu trang và khi bấm Tải về */
   const sub = $('sub'), form = $('sub-f'), url = window.NOTIFY?.form;

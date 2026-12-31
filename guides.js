@@ -28,7 +28,8 @@ window.GUIDES = (() => {
       chkNote: 'Nếu thấy `0100B38021590000/KamiEN` thì bạn đã chép thừa một tầng, hãy chép lại theo sơ đồ trên.',
       ryu: [mods, 'Giải nén, chép cả thư mục `KamiEN` vào đó.', 'Mở game. Nếu mod có trong Manage Mods thì kiểm tra đã được tick.'], ryuNote: 'Save của bản tiếng Nhật sẽ mở lệch dòng, cách chuyển nằm trong README.' },
     mono: { need: 'Bản PC ver.1.3.',
-      pc: ['Giải nén, chép hai thư mục `ゲームデータ` và `記念コンテンツ` vào thư mục game.', 'Khi Windows hỏi, chọn Replace the files in the destination.', 'Chạy `ゲームデータ\\MonochromeWizard.exe`. Không cần cài font.'], pcNote: 'Bản cho Switch đang chuẩn bị. Windows có thể cảnh báo file .exe vì file này đã được chỉnh sửa.' },
+      swLink: '', // DÁN LINK TẢI BẢN SWITCH VÀO GIỮA HAI DẤU NHÁY. Để trống thì bấm Switch sẽ mở hộp nhận mail
+      pc: ['Giải nén, chép hai thư mục `ゲームデータ` và `記念コンテンツ` vào thư mục game.', 'Khi Windows hỏi, chọn Replace the files in the destination.', 'Chạy `ゲームデータ\\MonochromeWizard.exe`. Không cần cài font.'], pcNote: 'Windows có thể cảnh báo file .exe vì file này đã được chỉnh sửa.' },
     virche: { need: 'Virche Evermore -ErroR Salvation- bản USA v0. Nếu game đã cài bản cập nhật thì gỡ bản cập nhật.',
       vols: [['-\u2060ErroR Salvation-', 'Đã có'], ['-\u2060EpiC:Lycoris-', 'Đang dịch']],
       sw: [merge, 'Khởi động vào Atmosphère rồi mở game.'],
