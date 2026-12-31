@@ -133,7 +133,6 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 .acts{display:flex;flex-wrap:wrap;gap:var(--space-4);margin-top:var(--space-3)}
 .btn{font:700 1rem/1.2 var(--font-body);color:var(--text);background:var(--btn-bg);border:3px solid var(--btn-line);border-radius:14px;padding:12px 22px;text-decoration:none;cursor:pointer;box-shadow:var(--btn-shadow)}
 .btn:hover{background:var(--shade)}.btn.main{background:var(--accent)}.btn.main:hover{background:var(--lav-300)}
-.btn:disabled{opacity:.6;cursor:progress}
 .btn:active{transform:translate(3px,4px);box-shadow:none}
 /* nút Tải về của Aura Clash: khung chỉ to bằng nút, hiệu ứng tràn ra ngoài nằm sau chữ và không chặn bấm; .sheet cắt phần thừa để hộp không hiện thanh cuộn */
 aura-button{width:176px;height:50px;pointer-events:none}
@@ -145,6 +144,10 @@ aura-button:has(+ a[hidden]),a.dressed{display:none!important}
 /* hộp nhận thông báo */
 #sub{width:min(520px,calc(100vw - 32px))}
 #sub form,#sub .done,#sub .act{display:grid;gap:var(--space-4);padding:var(--space-8) clamp(18px,4vw,36px)}
+#sub form,#sub .act{overflow:clip} /* lớp vẽ của sakuga-agent-status rộng hơn hộp */
+#sub .acts:has(sakuga-agent-status){justify-content:center}
+#sub sakuga-agent-status::part(controls){display:none}
+#sub sakuga-agent-status::part(pill){height:48px;font:700 1rem/1 var(--font-body)}
 #sub h3{font-size:clamp(1.375rem,2.6vw,1.75rem)}
 #sub label{display:grid;gap:var(--space-2);font-weight:700}
 #sub input[type=email]{font:500 1.0625rem/1.4 var(--font-body);color:var(--text);background:var(--bg);border:3px solid var(--line);border-radius:14px;padding:11px 14px;width:100%}
@@ -156,7 +159,7 @@ aura-button:has(+ a[hidden]),a.dressed{display:none!important}
 #sub .pick label:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}
 #sub .hp{position:absolute;left:-9999px}
 #sub .err{color:var(--link);font-weight:700}
-[hidden],.acts:not(:has(>:not([hidden]))){display:none!important}
+[hidden],.acts:not(:has(>:not([hidden],aura-button))){display:none!important}
 
 footer{background:var(--ink-900);color:#dcd9ff;padding-block:var(--space-12);font-size:.9375rem}
 footer .wrap{display:grid;gap:var(--space-2)}
@@ -237,6 +240,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/button.js"></script>
 <script src="sakuga-vfx/segmented.js"></script>
 <script src="sakuga-vfx/input.js"></script>
+<script src="sakuga-vfx/agent-status.js"></script>
 <script src="scenes.js?v=6"></script>
 <script src="guides.js?v=8"></script>
 <script src="notify.js"></script>
@@ -367,6 +371,13 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     sub.querySelectorAll('.sub-dl').forEach(a => { a.hidden = !href; if (href) a.href = href; });
     sub.showModal();
   }
+  // lúc gửi: thay nút bằng sakuga-agent-status; gọi hàm trả về khi có kết quả
+  function sending(btn) {
+    const el = document.createElement('sakuga-agent-status'), say = (state, text) => { el.state = state; el.shadowRoot.querySelector('.txt').textContent = text; };
+    const lift = to => { const c = document.querySelector('canvas.sakuga-fx'); if (c && c.parentNode !== to) to.append(c); }; // hộp thoại nằm trên cả trang nên lớp hiệu ứng phải vào trong hộp
+    btn.hidden = true; btn.before(el); say('streaming', 'Đang gửi…'); lift(sub); requestAnimationFrame(() => el.isConnected && lift(sub));
+    return async ok => { if (ok) { say('done', 'Đã gửi'); await new Promise(r => setTimeout(r, 1000)); } el.remove(); btn.hidden = false; lift(document.body); };
+  }
   if (url) {
     $('bell').hidden = $('dlg-b').hidden = false;
     $('sub-g').insertAdjacentHTML('beforeend', [['all', , 'Tất cả game'], ...all].map(p => `<label><input type="checkbox" name="GAME" value="${p[0]}">${p[2]}</label>`).join(''));
@@ -381,15 +392,15 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       e.preventDefault();
       const chosen = picks().filter(i => i.checked).map(i => i.value);
       if (!chosen.length) { $('sub-e').textContent = 'Bạn chọn ít nhất một game nhé.'; $('sub-e').hidden = false; return; }
-      $('sub-go').disabled = true; $('sub-go').textContent = 'Đang gửi…'; $('sub-e').hidden = true;
+      if (form.querySelector('sakuga-agent-status')) return;
+      const done = sending($('sub-go')); $('sub-e').hidden = true;
       try { const r = await fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(form)) }); if (!(await r.json()).ok) throw 0;
         const mail = form.EMAIL.value.trim().toLowerCase(), w = store('waiting');
         // email đã xác nhận thì thêm game là nhận tin ngay, không có mail xác nhận nữa
         if (mail === store('mail')) joined([...new Set([...joined(), ...chosen])]);
         else store('waiting', { mail, games: [...new Set([...(w?.mail === mail ? w.games : []), ...chosen])] });
-        ring(); form.hidden = true; $('sub-ok').hidden = false; $('sub-ok').focus(); }
-      catch { $('sub-e').textContent = 'Chưa gửi được. Bạn kiểm tra lại email và mạng rồi thử lần nữa nhé.'; $('sub-e').hidden = false; }
-      $('sub-go').disabled = false; $('sub-go').textContent = 'Đăng ký';
+        ring(); await done(true); form.hidden = true; $('sub-ok').hidden = false; $('sub-ok').focus(); }
+      catch { done(); $('sub-e').textContent = 'Chưa gửi được. Bạn kiểm tra lại email và mạng rồi thử lần nữa nhé.'; $('sub-e').hidden = false; }
     });
     // link trong mail: #xacnhan=mã, #huy=mã (tất cả) hoặc #huy=mã&game=tên cảnh (một game). Phải bấm nút, vì có hộp thư tự mở sẵn link
     const act = (t, p, go) => { $('act-t').textContent = t; $('act-p').textContent = p; $('act-go').hidden = !go; $('act-go').textContent = go || ''; };
@@ -397,17 +408,17 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       const [, viec, ma, game] = location.hash.match(/^#(xacnhan|huy)=([\w-]+)(?:&game=(\w+))?$/) || []; if (!viec) return;
       const huy = viec === 'huy', ten = all.find(q => q[0] === game)?.[2], nut = !huy ? 'Xác nhận' : ten ? 'Thôi nhận' : 'Huỷ đăng ký';
       act(!huy ? 'Xác nhận đăng ký' : ten ? 'Thôi nhận tin game này?' : 'Huỷ nhận mail?', !huy ? 'Bấm nút để nhận mail khi có bản mới.' : ten ? `Bạn sẽ không nhận mail về ${ten} nữa. Các game khác vẫn giữ nguyên.` : 'Bạn sẽ không nhận thông báo bản mới nữa.', nut);
-      form.hidden = $('sub-ok').hidden = true; $('sub-a').hidden = $('act-go').disabled = false;
+      form.hidden = $('sub-ok').hidden = true; $('sub-a').hidden = false;
       $('act-go').onclick = async () => {
-        $('act-go').disabled = true; $('act-go').textContent = 'Đang gửi…';
+        const done = sending($('act-go'));
         try {
           const { ok, game: left } = await (await fetch(url, { method: 'POST', body: new URLSearchParams({ viec, ma, ...(game && { game }) }) })).json();
-          history.replaceState(null, '', location.pathname);
+          await done(ok); history.replaceState(null, '', location.pathname);
           if (!ok) act('Link này không còn dùng được', 'Có thể bạn đã huỷ đăng ký rồi.');
           else if (huy) { joined(left || []); if (!left?.length) { store('mail', null); store('waiting', null); } left?.length ? act('Đã thôi nhận tin', `Foxiary sẽ không gửi mail về ${ten} nữa.`) : act('Đã huỷ đăng ký', 'Email của bạn đã được xoá khỏi danh sách.'); }
           else { joined(left || ['all']); const w = store('waiting'); if (w) store('mail', w.mail); store('waiting', null); act('Xong rồi!', 'Foxiary sẽ báo cho bạn khi có bản mới.'); }
           $('sub-a').focus();
-        } catch { act('Chưa gửi được', 'Bạn kiểm tra mạng rồi thử lại nhé.', nut); $('act-go').disabled = false; }
+        } catch { done(); act('Chưa gửi được', 'Bạn kiểm tra mạng rồi thử lại nhé.', nut); }
       };
       if (!sub.open) sub.showModal();
     };
