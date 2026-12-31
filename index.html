@@ -134,11 +134,10 @@ dialog[open]{animation:drop .38s cubic-bezier(.3,1.6,.5,1)}
 .btn{font:700 1rem/1.2 var(--font-body);color:var(--text);background:var(--btn-bg);border:3px solid var(--btn-line);border-radius:14px;padding:12px 22px;text-decoration:none;cursor:pointer;box-shadow:var(--btn-shadow)}
 .btn:hover{background:var(--shade)}.btn.main{background:var(--accent)}.btn.main:hover{background:var(--lav-300)}
 .btn:active{transform:translate(3px,4px);box-shadow:none}
-/* nút Tải về của Aura Clash: khung chỉ to bằng nút, hiệu ứng tràn ra ngoài nằm sau chữ và không chặn bấm; .sheet cắt phần thừa để hộp không hiện thanh cuộn */
-aura-button{width:176px;height:50px;pointer-events:none}
-.acts:has(aura-button){margin-top:52px}
-.acts:has(#dlg-m:not([hidden])){margin-top:var(--space-3)}
-aura-button:has(+ a[hidden]),a.dressed{display:none!important}
+/* nút Tải về của Sakuga: cú nổ tràn ra ngoài nằm sau chữ; .sheet cắt phần thừa để hộp không hiện thanh cuộn */
+sakuga-button{--sk-card:var(--accent);--sk-r:14px}
+sakuga-button::part(button){font:700 1rem/1.2 var(--font-body);padding:12px 26px;white-space:nowrap}
+sakuga-button:has(+ a[hidden]),a.dressed{display:none!important}
 .sheet,#sub-ok{overflow:clip}.info,#sub-ok{isolation:isolate}
 #dlg-t,#views,#dlg-d,#sub-ok>:not(.acts){position:relative;z-index:1}
 
@@ -160,7 +159,7 @@ aura-button:has(+ a[hidden]),a.dressed{display:none!important}
 #sub .pick label:has(:focus-visible){outline:3px solid var(--link);outline-offset:2px}
 #sub .hp{position:absolute;left:-9999px}
 #sub .err{color:var(--link);font-weight:700}
-[hidden],.acts:not(:has(>:not([hidden],aura-button))){display:none!important}
+[hidden],.acts:not(:has(>:not([hidden],sakuga-button))){display:none!important}
 
 footer{background:var(--ink-900);color:#dcd9ff;padding-block:var(--space-12);font-size:.9375rem}
 footer .wrap{display:grid;gap:var(--space-2)}
@@ -346,7 +345,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     busy = true;
     const c = fx.at(b), x = e.detail ? e.pageX : c.x, y = e.detail ? e.pageY : c.y;
     fx.burst(x, y, { r: 90, spikes: 15, life: .5 }); fx.shards(x, y, { n: 9, speed: 260, size: 9, arc: 6.28, grav: 300 });
-    fx.sfx('don', x + 10, y - 70, { size: 150, col: '#ff5fa8', edge: '#ffffff' });
+    fx.sfx('kira', x + 10, y - 70, { size: 150, col: '#ff5fa8', edge: '#ffffff' });
     setTimeout(() => { busy = false; open(p); }, 420);
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
@@ -355,7 +354,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const menu = $('dlg-m');
   if (menu.pop) { // không tải được popover.js thì vẫn dùng link thường
     const [pc, sw, spare] = menu.items, look = new CSSStyleSheet();
-    look.replaceSync(`.trig{font:400 1.125rem/1 "Dela Gothic One","Arial Black",sans-serif;width:100%;justify-content:center;padding:13px 0;background:var(--sk-acc);white-space:nowrap}
+    look.replaceSync(`.trig{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;width:100%;justify-content:center;padding:13px 0;background:var(--sk-acc);white-space:nowrap}
       .pop{width:100%;scroll-margin:18px}.item{font:700 1rem/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;padding:11px 16px}.item:disabled{cursor:default}`);
     menu.root.adoptedStyleSheets.push(look);
     // bộ gốc viết sẵn ba mục mẫu
@@ -482,25 +481,20 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   q.addEventListener('input', sift);
   // Enter: nhảy tới game khớp đầu tiên, trên điện thoại thì bàn phím cũng đóng lại
   q.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); document.querySelector('.panel:not(.off)')?.focus(); });
-  /* ---- nút Tải về của Aura Clash UI. Link thật vẫn ở đó nhưng ẩn đi: nút nổ xong thì bấm hộ link, nên phần hỏi nhận mail chạy như cũ.
-     Máy bật giảm chuyển động hoặc không tải được file thì vẫn dùng nút thường */
-  if (!calm.matches) addEventListener('load', () => import('./aura-clash/button.js').then(() => {
-    window.AuraClash.muted = true; // trang này không có tiếng; đổi thành false thì phải chép thêm thư mục sounds của bộ gốc
-    const look = new CSSStyleSheet();
-    // lửa ở bộ gốc cao gần 100px, ép còn một nửa để nằm gọn trong khoảng trống phía trên nút
-    look.replaceSync(`.ac-body,.ac-body .cell{height:100%}.stage canvas:nth-of-type(2){transform:scaleY(.5);transform-origin:50% 179px}
-      .ac-body .stage{position:absolute;left:50%;top:50%;width:360px;height:245px;margin:-122.5px 0 0 -180px}
-      .unleash{pointer-events:auto;width:176px;height:50px;padding:0 6px 0 12px;font:400 1.125rem/1 "Dela Gothic One","Arial Black",sans-serif;letter-spacing:.02em;text-transform:none;white-space:nowrap}
-      .unleash:focus-visible{outline:4px solid #ff5fa8;outline-offset:4px}`);
-    document.querySelectorAll('#dlg-dl,#sub-ok .sub-dl').forEach(a => {
-      const b = document.createElement('aura-button'); let busy = false;
-      b.setAttribute('label', a.textContent); a.before(b); a.classList.add('dressed');
-      b.shadowRoot.adoptedStyleSheets.push(look); b.shadowRoot.querySelector('.sr').remove(); // dòng đọc cho trình đọc màn hình của bộ gốc là tiếng Anh
-      const go = () => { if (busy) return; busy = true; setTimeout(() => { busy = false; a.click(); }, 480); };
-      b.addEventListener('click', go);
-      b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) go(); }); // bộ gốc chặn click khi bấm phím
+  /* ---- nút Tải về của Sakuga. Link thật vẫn ở đó nhưng ẩn đi: nút nổ xong thì bấm hộ link, nên phần hỏi nhận mail chạy như cũ.
+     Không tải được button.js thì vẫn dùng link thường */
+  if (customElements.get('sakuga-button')) document.querySelectorAll('#dlg-dl,#sub-ok .sub-dl').forEach(a => {
+    const b = document.createElement('sakuga-button'), box = a.closest('dialog'); let busy = false;
+    b.textContent = a.textContent; a.before(b); a.classList.add('dressed');
+    // hộp thoại nằm trên cả trang nên lớp hiệu ứng phải vào trong hộp, đóng hộp thì trả lại
+    const lift = to => { const c = document.querySelector('canvas.sakuga-fx'); if (c && c.parentNode !== to) to.append(c); };
+    b.addEventListener('pointerdown', () => lift(box));
+    b.addEventListener('click', () => {
+      lift(box); if (busy) return; busy = true;
+      setTimeout(() => { busy = false; if (box.open) a.click(); }, calm.matches ? 0 : 420);
     });
-  }).catch(() => {}), { once: true });
+    box.addEventListener('close', () => lift(document.body));
+  });
 
   $('filter').addEventListener('change', e => { want = [null, V, E][e.detail.index]; sift(); });
   document.querySelector('.top a[href="#du-an"]').addEventListener('click', e => { e.preventDefault(); $('du-an').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); });
