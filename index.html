@@ -343,9 +343,12 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   // các game đã đăng ký trên máy này; 'all' là tất cả ('1' là cách ghi cũ)
   const joined = v => { try { if (v) localStorage.setItem('joined', v.join()); return (localStorage.getItem('joined') || '').replace(/^1$/, 'all').split(',').filter(Boolean); } catch { return []; } };
   const follows = id => joined().some(g => g === 'all' || g === id);
-  // chuông trong hộp chi tiết: tô đậm khi máy này đã đăng ký game đang mở
+  // đã gửi form nhưng chưa bấm link trong mail: { mail, games }; 'mail' là email đã xác nhận trên máy này
+  const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { return null; } };
+  const waits = id => (store('waiting')?.games || []).some(g => g === 'all' || g === id);
+  // chuông trong hộp chi tiết: tô đậm khi máy này đã xác nhận đăng ký game đang mở
   const current = () => all.find(q => q[0] === big[0].dataset.scene);
-  const ring = () => { const p = current(); if (!p) return; const on = follows(p[0]), b = $('dlg-b'); b.classList.toggle('on', on); b.title = on ? 'Đang nhận mail khi có bản mới' : 'Nhận mail khi có bản mới'; b.setAttribute('aria-label', `${b.title}: ${p[2]}`); };
+  const ring = () => { const p = current(); if (!p) return; const on = follows(p[0]), b = $('dlg-b'); b.classList.toggle('on', on); b.title = on ? 'Đang nhận mail khi có bản mới' : waits(p[0]) ? 'Chờ bạn xác nhận trong mail' : 'Nhận mail khi có bản mới'; b.setAttribute('aria-label', `${b.title}: ${p[2]}`); };
   // chọn "Chỉ tải về" thì 30 ngày sau mới hỏi lại
   const skipped = v => { try { return v ? localStorage.setItem('skipped', Date.now()) : Date.now() - localStorage.getItem('skipped') < 30 * 864e5; } catch { return false; } };
   const picks = () => [...$('sub-g').querySelectorAll('input')];
@@ -353,7 +356,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   function subscribe(href, p) {
     const had = joined(), on = p ? [p[0]] : had.length ? had : ['all'];
     $('sub-g').hidden = !!p; picks().forEach(i => { i.checked = on.includes(i.value); });
-    $('sub-p').textContent = p && follows(p[0]) ? `Bạn đã đăng ký nhận tin ${p[2]} trên máy này. Muốn dùng email khác hoặc đăng ký lại thì điền bên dưới nhé.` : `Để lại email, Foxiary sẽ báo cho bạn khi ${p ? p[2] : 'game bạn chọn'} có bản mới.`;
+    $('sub-p').textContent = p && follows(p[0]) ? `Bạn đã đăng ký nhận tin ${p[2]} trên máy này. Muốn dùng email khác hoặc đăng ký lại thì điền bên dưới nhé.` : p && waits(p[0]) ? `Bạn đã đăng ký nhận tin ${p[2]}, chỉ còn bấm link xác nhận trong mail. Đã xác nhận ở máy khác thì không cần làm gì thêm. Nhập sai email thì điền lại bên dưới nhé.` : `Để lại email, Foxiary sẽ báo cho bạn khi ${p ? p[2] : 'game bạn chọn'} có bản mới.`;
     form.hidden = false; $('sub-ok').hidden = $('sub-e').hidden = $('sub-a').hidden = true;
     sub.querySelectorAll('.sub-dl').forEach(a => { a.hidden = !href; if (href) a.href = href; });
     form.querySelector('.sub-x').hidden = !!href;
@@ -366,14 +369,20 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     $('bell').addEventListener('click', () => subscribe());
     $('dlg-b').addEventListener('click', () => subscribe(null, current()));
     sub.addEventListener('close', ring);
-    $('dlg-dl').addEventListener('click', e => { const p = current(); if (follows(p[0]) || skipped()) return; e.preventDefault(); subscribe(e.currentTarget.href, p); });
+    addEventListener('storage', ring); // xác nhận ở thẻ khác thì chuông đổi màu luôn
+    $('dlg-dl').addEventListener('click', e => { const p = current(); if (follows(p[0]) || waits(p[0]) || skipped()) return; e.preventDefault(); subscribe(e.currentTarget.href, p); });
     form.querySelector('.sub-dl').addEventListener('click', () => skipped(true));
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const chosen = picks().filter(i => i.checked).map(i => i.value);
       if (!chosen.length) { $('sub-e').textContent = 'Bạn chọn ít nhất một game nhé.'; $('sub-e').hidden = false; return; }
       $('sub-go').disabled = true; $('sub-go').textContent = 'Đang gửi…'; $('sub-e').hidden = true;
-      try { const r = await fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(form)) }); if (!(await r.json()).ok) throw 0; joined([...new Set([...joined(), ...chosen])]); form.hidden = true; $('sub-ok').hidden = false; $('sub-ok').focus(); }
+      try { const r = await fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(form)) }); if (!(await r.json()).ok) throw 0;
+        const mail = form.EMAIL.value.trim().toLowerCase(), w = store('waiting');
+        // email đã xác nhận thì thêm game là nhận tin ngay, không có mail xác nhận nữa
+        if (mail === store('mail')) joined([...new Set([...joined(), ...chosen])]);
+        else store('waiting', { mail, games: [...new Set([...(w?.mail === mail ? w.games : []), ...chosen])] });
+        ring(); form.hidden = true; $('sub-ok').hidden = false; $('sub-ok').focus(); }
       catch { $('sub-e').textContent = 'Chưa gửi được. Bạn kiểm tra lại email và mạng rồi thử lần nữa nhé.'; $('sub-e').hidden = false; }
       $('sub-go').disabled = false; $('sub-go').textContent = 'Đăng ký';
     });
@@ -390,8 +399,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
           const { ok, game: left } = await (await fetch(url, { method: 'POST', body: new URLSearchParams({ viec, ma, ...(game && { game }) }) })).json();
           history.replaceState(null, '', location.pathname);
           if (!ok) act('Link này không còn dùng được', 'Có thể bạn đã huỷ đăng ký rồi.');
-          else if (huy) { joined(left || []); left?.length ? act('Đã thôi nhận tin', `Foxiary sẽ không gửi mail về ${ten} nữa.`) : act('Đã huỷ đăng ký', 'Email của bạn đã được xoá khỏi danh sách.'); }
-          else { joined(left || ['all']); act('Xong rồi!', 'Foxiary sẽ báo cho bạn khi có bản mới.'); }
+          else if (huy) { joined(left || []); if (!left?.length) { store('mail', null); store('waiting', null); } left?.length ? act('Đã thôi nhận tin', `Foxiary sẽ không gửi mail về ${ten} nữa.`) : act('Đã huỷ đăng ký', 'Email của bạn đã được xoá khỏi danh sách.'); }
+          else { joined(left || ['all']); const w = store('waiting'); if (w) store('mail', w.mail); store('waiting', null); act('Xong rồi!', 'Foxiary sẽ báo cho bạn khi có bản mới.'); }
           $('sub-a').focus();
         } catch { act('Chưa gửi được', 'Bạn kiểm tra mạng rồi thử lại nhé.', nut); $('act-go').disabled = false; }
       };
