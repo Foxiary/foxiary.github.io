@@ -114,9 +114,10 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .cap{position:absolute;left:18px;bottom:18px;max-width:calc(100% - var(--panel-slant) - 40px);background:var(--surface);border:3px solid var(--line);padding:8px 14px 9px}
 .strip:nth-child(even) .panel:not(:first-child) .cap{left:calc(var(--panel-slant) + 14px)}
 .cap strong{display:block;font:400 clamp(.9375rem,1.35vw,1.1875rem)/1.35 var(--font-display)}
-.cap span{font-size:.875rem;font-weight:700;color:var(--text-soft);line-height:1.4}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags i{font:800 .8125rem/1.35 var(--font-body);padding:1px 9px;border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--text);white-space:nowrap}
+.tags .os{background:var(--line);color:var(--surface)}.tags .lang{background:var(--shade)}
 .panel:hover .cap,.panel:focus-visible .cap{background:var(--accent)}
-.panel:hover .cap span,.panel:focus-visible .cap span{color:var(--text)}
 .panel:focus-visible{outline:0}.panel:focus-visible .cap{outline:4px solid var(--line);outline-offset:3px}
 .panel.off{opacity:.16;filter:grayscale(1)}
 
@@ -298,7 +299,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const V = 'Việt hoá', E = 'Anh hoá', $ = id => document.getElementById(id), fx = window.SakugaFX;
   // mỗi hàng là một dải khung: [cảnh, tỉ lệ rộng, tên, ngôn ngữ, nền tảng, repo, cốt truyện, link thêm]
   const strips = [[
-    ['hana', 1.35, 'Hana Awase New Moon', V, 'Switch, đủ 4 vol', 'hana-awase-vi', 'Ở học viện Kasen, những lá bài hoa hanafuda có sức mạnh thật, nhưng chỉ một số ít người gọi được. Năm học viên mạnh nhất được cả trường tôn kính. Một cô gái bước vào thế giới ấy, lấy lời nguyện của mình làm hoa nở. Mỗi vol kể một hướng đi khác của câu chuyện.'],
+    ['hana', 1.35, 'Hana Awase New Moon', V, 'Switch, Đủ 4 vol', 'hana-awase-vi', 'Ở học viện Kasen, những lá bài hoa hanafuda có sức mạnh thật, nhưng chỉ một số ít người gọi được. Năm học viên mạnh nhất được cả trường tôn kính. Một cô gái bước vào thế giới ấy, lấy lời nguyện của mình làm hoa nở. Mỗi vol kể một hướng đi khác của câu chuyện.'],
     ['reine', 1, 'Reine des Fleurs', V, 'Switch', 'RDF', 'Thế giới sống nhờ Ân sủng của nữ thần, truyền qua từng đời Reine. Sau nhiều đời để trống ngôi, Violette ra đời và chọn bốn hiệp sĩ theo tục lệ. Nhưng họ đã quen sống không có Reine và không chịu mở lòng. Muốn cứu thế giới, cô phải giành được niềm tin của họ.']
   ], [
     ['matsu', 1.15, 'Matsurika no Kei -\u2060kEi- Tenmei Iniden', V, 'Switch', 'Matsurika-VI', 'Nơi con người, tiên nhân và thánh thú cùng chung sống, có một ngôi làng ẩn mình giữa vùng hoa matsurika nở. Cô gái của làng hát cho đom đóm nghe và giữ ngọn lửa nối liền sinh mệnh cả tộc. Đến ngày cô trưởng thành, mọi nhân quả cũ bắt đầu khép vòng.', ['Walkthrough', 'https://foxiary.github.io/Matsurika-VI/']],
@@ -313,12 +314,17 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   ], [
     ['cxm', 1, 'Collar×Malice và -\u2060Unlimited-', V, 'Switch', 'CxM-VI', 'Shinjuku chìm trong chuỗi án mạng mang tên X-Day. Một nữ cảnh sát trẻ bị tấn công giữa đêm, tỉnh dậy với chiếc vòng cổ chứa độc có thể kích hoạt từ xa. Để gỡ nó, cô bắt tay với một nhóm cựu cảnh sát đáng ngờ và tự mình phá án.'],
     ['ul', 1.15, 'UN:LOGICAL', V, 'Switch', 'ul-vi-patch', 'UN:LOGICAL là trò chơi thực tế ảo chỉ dành cho người được mời, nơi xúc giác, vị giác và cả cơn đau đều như thật. Những thiên thần tập sự đáng yêu chờ sẵn để đón người chơi. Nhưng ai vào vì tiền thưởng cũng sớm bị tác dụng phụ của trò chơi đe doạ.'],
-    ['persona', 1, 'PersonA -\u2060Opera-\u2060za no Kaijin-', V + ', ' + E, 'PC, bản Việt và bản Anh', 'PersonA-VI-EN', 'Ở Nhà hát Opera Paris, một kẻ giấu mặt gửi thư đe doạ niêm phong bằng sáp hình đầu lâu, và những chuyện kỳ bí cứ nối nhau xảy ra. Đúng lúc ấy Christine, cô gái mồ côi được một ân nhân không tên chu cấp, đậu buổi thử giọng và bước vào nhà hát. Từ đó cô bị cuốn vào bí mật của Bóng ma, và gặp lại cậu bạn thuở nhỏ từng hẹn cưới mình.']
+    ['persona', 1, 'PersonA -\u2060Opera-\u2060za no Kaijin-', V + ', ' + E, 'PC', 'PersonA-VI-EN', 'Ở Nhà hát Opera Paris, một kẻ giấu mặt gửi thư đe doạ niêm phong bằng sáp hình đầu lâu, và những chuyện kỳ bí cứ nối nhau xảy ra. Đúng lúc ấy Christine, cô gái mồ côi được một ân nhân không tên chu cấp, đậu buổi thử giọng và bước vào nhà hát. Từ đó cô bị cuốn vào bí mật của Bóng ma, và gặp lại cậu bạn thuở nhỏ từng hẹn cưới mình.']
   ]];
   const all = strips.flat();
+  // tag dưới tên game: nền tảng, ngôn ngữ, rồi ghi chú riêng (nếu có)
+  const OS = ['Switch', 'PC'], tags = p => {
+    const more = p[4].split(', '), tag = (c, t, say) => `<i class="${c}"${say ? ` role="img" aria-label="${say}"` : ''}>${t}</i>`;
+    return `<span class="tags">${[...more.filter(t => OS.includes(t)).map(t => tag('os', t)), p[3].includes(V) ? tag('lang', 'VI', 'tiếng Việt') : '', p[3].includes(E) ? tag('lang', 'EN', 'tiếng Anh') : '', ...more.filter(t => !OS.includes(t)).map(t => tag('more', t))].join(' ')}</span>`;
+  };
   const SETS = { hana: ['hana1', 'hana2', 'hana3', 'hana4'], virche: ['virche', 'virche2'] }; // nhiều game chung một ô
   const covers = s => SETS[s].map(n => `<span><img class="cover" src="covers/${n}.jpg" alt=""></span>`).join('');
-  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong><span>${p[4]}${p[3] === E ? ', bản tiếng Anh' : ''}</span></span></button>`).join('')}</div>`).join('');
+  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong>${tags(p)}</span></button>`).join('')}</div>`).join('');
 
   /* ---- vẽ cảnh: chỉ khung đang hiện, 12 hình mỗi giây */
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), seen = new Set();
