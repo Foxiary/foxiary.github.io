@@ -213,6 +213,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 @media (max-width:760px){
   :root{--panel-h:270px;--panel-slant:0px}
   .top nav>*{white-space:nowrap}
+  sakuga-tooltip::part(tip){width:216px;white-space:normal;text-wrap:balance} /* một dòng thì lẹm ra ngoài màn hình */
   .strip{flex-direction:column;gap:var(--panel-gap)}.panel.off{display:none}
   .panel{flex:none;width:100%}.panel+.panel{margin-left:0}
   .strip:nth-child(even) .panel:not(:first-child) .cap{left:18px}
@@ -230,7 +231,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <header class="hero">
   <canvas data-scene="hero" aria-hidden="true"></canvas>
   <div class="wrap">
-    <div class="top"><b>Foxiary</b><nav aria-label="Mục lục"><a href="#du-an">Dự án</a><sakuga-tooltip id="bell" text="Nhận mail khi có bản mới" label="Nhận mail khi có bản mới" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></sakuga-tooltip></nav></div>
+    <div class="top"><b>Foxiary</b><nav aria-label="Mục lục"><a href="#du-an">Dự án</a><sakuga-tooltip id="bell" text="Nhận thông báo khi patch có cập nhật mới" label="Nhận thông báo khi patch có cập nhật mới" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 6.5 2.5 6.5h-17S6 15 6 10z"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></sakuga-tooltip></nav></div>
     <h1>Góc otome của Foxiary</h1>
     <p class="lede"><span>12 visual novel đã dịch, chơi trên Switch và PC</span></p>
   </div>
@@ -496,7 +497,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const waits = id => (store('waiting')?.games || []).some(g => g === 'all' || g === id);
   // chuông trong hộp chi tiết: tô đậm khi máy này đã xác nhận đăng ký game đang mở
   const current = () => all.find(q => q[0] === big[0].dataset.scene);
-  const ring = () => { const p = current(); if (!p) return; const on = follows(p[0]), b = $('dlg-b'), text = on ? 'Đang nhận mail khi có bản mới' : waits(p[0]) ? 'Chờ bạn xác nhận trong mail' : 'Nhận mail khi có bản mới'; b.classList.toggle('on', on); b.setAttribute('text', text); b.setAttribute('label', `${text}: ${p[2]}`); };
+  const ring = () => { const p = current(); if (!p) return; const on = follows(p[0]), b = $('dlg-b'), text = on ? 'Đang nhận thông báo khi patch có cập nhật mới' : waits(p[0]) ? 'Chờ bạn xác nhận trong mail' : 'Nhận thông báo khi patch có cập nhật mới'; b.classList.toggle('on', on); b.setAttribute('text', text); b.setAttribute('label', `${text}: ${p[2]}`); };
   // chọn "Chỉ tải về" thì 30 ngày sau mới hỏi lại
   const skipped = v => { try { return v ? localStorage.setItem('skipped', Date.now()) : Date.now() - localStorage.getItem('skipped') < 30 * 864e5; } catch { return false; } };
   const picks = () => [...$('sub-g').querySelectorAll('input')];
