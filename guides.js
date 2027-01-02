@@ -2,7 +2,7 @@
 // need: bản game cần có; sw / ryu / pc: các bước, chữ trong `…` là đường dẫn hoặc tên file; swNote / ryuNote: lưu ý.
 // mod: tên và lời tả mod kèm trong gói, hiện dưới phần cốt truyện. modPic: ảnh chụp mod trong game (1600x902) và lời tả ảnh.
 // parts: gói chia nhiều phần thì ghi tổng dung lượng, nút Tải về sẽ cho chọn tải cả gói hoặc từng phần.
-// chk: file phải có trong thẻ nhớ sau khi cài, tính từ sd:/atmosphere/ (đối chiếu với danh sách file trong gói); phần sau dấu | là chú thích.
+// chk: file phải có trong thẻ nhớ sau khi cài, tính từ sd:/atmosphere/, game PC thì tính từ thư mục game (đối chiếu với danh sách file trong gói); phần sau dấu | là chú thích.
 window.GUIDES = (() => {
   const SD = 'thư mục gốc của thẻ nhớ', QUIT = 'Tắt hẳn game rồi mở lại.';
   const merge = 'Giải nén, chép thư mục `atmosphere` vào ' + SD + ', chọn gộp và ghi đè.';
@@ -35,7 +35,8 @@ window.GUIDES = (() => {
       swLink: 'https://drive.google.com/drive/folders/1hkwy_EJOSJwTnB6VVXb2C_-oiYqePWct?usp=sharing', 
       pc: ['Giải nén, chép hai thư mục `ゲームデータ` và `記念コンテンツ` vào thư mục game.', 'Khi Windows hỏi, chọn Replace the files in the destination.', 'Chạy `ゲームデータ\\MonochromeWizard.exe`. Không cần cài font.'], pcNote: 'Windows có thể cảnh báo file .exe vì file này đã được chỉnh sửa.' },
     persona: { need: 'Bản PC ver.1.01. Game dành cho người từ 18 tuổi.',
-      pc: ['Thoát game, chép `PersonA.exe`, `PersonA.sce`, `PersonA.gsdb` và `PersonADF.K5` sang chỗ khác để dành.', 'Giải nén, chép mọi file vào thư mục game, chọn ghi đè.', 'Chạy `PersonA.exe`. Không cần cài font.'], pcNote: 'Muốn đổi bản Việt với bản Anh thì chép gói kia đè lên, save vẫn dùng được. Windows có thể cảnh báo file .exe vì file này đã được chỉnh sửa.' },
+      pc: ['Thoát game.', 'Giải nén, chép mọi file vào thư mục game, chọn ghi đè.'],
+      chk: ['PersonA.exe|ghi đè', 'PersonA.gsdb|ghi đè', 'PersonA.sce|ghi đè', 'PersonADF.K5|ghi đè', 'PersonA_VI.ttc|hoặc _EN.ttc', 'PersonABG.K5, PersonAEV.K5…|có sẵn'] },
     virche: { need: 'Virche Evermore -ErroR Salvation- bản USA v0. Nếu game đã cài bản cập nhật thì gỡ bản cập nhật.',
       vols: [['-\u2060ErroR Salvation-', 'Đã có'], ['-\u2060EpiC:Lycoris-', 'Đang dịch']],
       sw: [merge, 'Khởi động vào Atmosphère rồi mở game.'],

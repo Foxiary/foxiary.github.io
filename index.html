@@ -290,7 +290,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 <script src="sakuga-vfx/popover.js"></script>
 <script src="sakuga-vfx/tooltip.js"></script>
 <script src="scenes.js?v=7"></script>
-<script src="guides.js?v=16"></script>
+<script src="guides.js?v=17"></script>
 <script src="notify.js"></script>
 <script>
 (() => {
@@ -351,7 +351,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   // nút Cốt truyện / Cài trên Switch / Cài trên Ryujinx; nội dung nằm trong guides.js
   const code = s => s.replace(/`([^`]+)`/g, '<code>$1</code>');
   // vẽ danh sách đường dẫn thành cây thư mục, gộp các tầng chỉ có một nhánh
-  function tree(paths) {
+  function tree(paths, top) {
     const root = {};
     for (const p of paths) {
       const [path, note] = p.split('|'), parts = path.match(/[^/]+\/?/g); let at = root;
@@ -362,14 +362,15 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
       for (let ks; (ks = Object.keys(next)).length === 1 && ks[0] !== '|' && !ks[0].endsWith('.ips') && !/^[0-9a-f]{16}\/$/i.test(name) && !/^[0-9a-f]{16}\/$/i.test(ks[0]); next = next[ks[0]]) name += ks[0];
       return `${pad}${end ? '└ ' : '├ '}${name}${next['|'] ? ` <i>(${next['|']})</i>` : ''}\n${draw(next, pad + (end ? '  ' : '│ '))}`;
     }).join('');
-    return 'sd:/atmosphere/\n' + draw(root, '').trimEnd();
+    return top + '\n' + draw(root, '').trimEnd();
   }
   function views(scene, text) {
     const g = GUIDES[scene], list = [['Cốt truyện', () => `<p>${text}</p>${g.vols?.some(([, s]) => s !== 'Đã có') ? `<ul class="vols">${g.vols.map(([v, s]) => `<li${s && s !== 'Đang dịch' ? '' : ' class="no"'}><b>${v}</b><span>${s || 'Chưa có bản dịch'}</span></li>`).join('')}</ul>` : ''}${g.mod ? `<div class="mod"><p><b>${g.mod[0]}:</b> ${g.mod[1]}</p>${g.modPic ? `<a href="${g.modPic[0]}" target="_blank" rel="noopener" title="Xem ảnh lớn"><img src="${g.modPic[0]}" width="1600" height="902" alt="${g.modPic[1]}"></a>` : ''}</div>` : ''}`]];
     const steps = (arr, note, pre) => () => `<p><b>Cần có:</b> ${pre}${g.need}</p><ol>${arr.map(s => `<li>${code(s)}</li>`).join('')}</ol>${note ? `<p class="note">${note}</p>` : ''}`;
-    if (g.sw) list.push(['Cài trên Switch', () => `<div class="cols"><div>${steps(g.sw, g.swNote, 'Switch chạy Atmosphère. ')()}</div><div><h4>Cài đúng thì thẻ nhớ có</h4><pre class="tree" tabindex="0">${tree(g.chk)}</pre>${g.chkNote ? `<p class="note">${code(g.chkNote)}</p>` : ''}</div></div>`]);
+    const cols = (left, place, top) => () => `<div class="cols"><div>${left()}</div><div><h4>Cài đúng thì ${place} có</h4><pre class="tree" tabindex="0">${tree(g.chk, top)}</pre>${g.chkNote ? `<p class="note">${code(g.chkNote)}</p>` : ''}</div></div>`;
+    if (g.sw) list.push(['Cài trên Switch', cols(steps(g.sw, g.swNote, 'Switch chạy Atmosphère. '), 'thẻ nhớ', 'sd:/atmosphere/')]);
     if (g.ryu) list.push(['Cài trên Ryujinx', steps(g.ryu, g.ryuNote, '')]);
-    if (g.pc) list.push(['Cài trên PC', steps(g.pc, g.pcNote, '')]);
+    if (g.pc) list.push(['Cài trên PC', g.chk ? cols(steps(g.pc, g.pcNote, ''), 'thư mục game', 'PersonA/') : steps(g.pc, g.pcNote, '')]);
     const show = i => { $('dlg-d').innerHTML = list[i][1](); [...$('views').children].forEach((b, j) => { b.classList.toggle('on', i === j); b.shadowRoot?.querySelector('button').setAttribute('aria-pressed', i === j); }); };
     $('views').replaceChildren(...list.map(([name], i) => { const b = document.createElement('sakuga-button'); b.setAttribute('variant', 'secondary'); b.textContent = name; b.addEventListener('click', () => show(i), true); return b; })); // true: hộp đổi chiều cao xong nút mới vẽ hiệu ứng, không thì vẽ lệch chỗ
     show(0);
