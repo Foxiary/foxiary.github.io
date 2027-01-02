@@ -115,6 +115,7 @@ window.SCENES = (() => {
     kami(g, W, t) { drift(g, W, t, 14, 19, petal('#fff', '#ff8f7a')); },
     virche(g, W, t) { drift(g, W, t, 14, 29, petal('#17112e', '#ff86a8')); },
     magia(g, W, t) { drift(g, W, t, 16, 61, (k, i) => { k.fillStyle = ['#ff8fe6', '#ffffff', '#7fe3f5'][i % 3]; k.beginPath(); k.moveTo(0, -17); k.lineTo(11, 0); k.lineTo(0, 17); k.lineTo(-11, 0); k.fill(); }, -22, 30); },
+    persona(g, W, t) { drift(g, W, t, 16, 47, petal('#e0284f', '#8d1233')); },
     alice(g, W, t) { drift(g, W, t, 12, 83, (k, i) => { const p = path('M-15-21H15V21H-15Z'); cel(k, p, i % 2 ? '#fff' : '#1b1830', null, 0, 0, 2); k.fillStyle = i % 2 ? '#ff5fa8' : '#fff'; k.fill(path('M0 10C-14-2-8-12 0-5C8-12 14-2 0 10Z')); }, -20, 26); },
     side(g, W, t) {
       const r = rng(77); for (let i = 0; i < 24; i++) { const v = 260 + r() * 500, l = 90 + r() * 260, y = 500 + r() * 90, d = i % 2 ? 1 : -1; g.fillStyle = d > 0 ? '#ff4f7d' : '#ffe9a8'; g.fillRect(mod(r() * W + d * t * v, W + l) - l, y, l, 3 + r() * 4); }
@@ -236,6 +237,29 @@ window.SCENES = (() => {
       cel(g, path('M45 69Q65 80 85 69L87 78Q65 90 43 78Z'), '#ff5fd0', null, 0, 0, 2.2); cel(g, path('M65 80L74 92L65 104L56 92Z'), '#45d6ee', '#2399b5', 4, 2, 2.2);
       g.beginPath(); g.moveTo(65, 124); g.lineTo(65, 152); g.stroke(); g.restore();
       const r = rng(23); for (let i = 0; i < 16; i++) { const x = r() * W, y = 40 + r() * 420, q = (5 + r() * 9) * (.5 + .5 * Math.abs(Math.sin(t * 1.6 + i * 2))); g.fillStyle = i % 3 ? '#fff' : '#ffe27a'; g.beginPath(); g.moveTo(x, y - q * 1.7); g.quadraticCurveTo(x, y, x + q, y); g.quadraticCurveTo(x, y, x, y + q * 1.7); g.quadraticCurveTo(x, y, x - q, y); g.quadraticCurveTo(x, y, x, y - q * 1.7); g.fill(); }
+    },
+    persona(g, W, t) {
+      sky(g, W, '#1c0820', '#4d0f35', '#a52447', '#f0875f'); const X = W * .5, GOLD = '#ffd36b', DIM = '#c98a35';
+      glow(g, X, 210, 360, 'rgba(255,214,140,.6)');
+      // hai tầng lô khán giả
+      for (const [y, k] of [[300, 1], [392, 1.12]]) { g.fillStyle = '#3a0d2c'; g.fillRect(0, y, W, 62); g.fillStyle = '#ffc97a'; for (let x = X % 74 - 74; x < W + 40; x += 74) { g.beginPath(); g.roundRect(x + 14, y - 54 * k, 46, 54 * k, [23, 23, 0, 0]); g.fill(); } g.fillStyle = '#7a1b3c'; g.fillRect(0, y, W, 30); g.fillStyle = GOLD; g.fillRect(0, y, W, 5); g.fillRect(0, y + 28, W, 3); }
+      // đèn chùm đung đưa
+      g.save(); g.translate(X, -20); g.rotate(Math.sin(t * .9) * .05); g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 96); g.stroke(); g.strokeStyle = GOLD; g.lineWidth = 4; g.stroke();
+      for (const [y, w, n] of [[112, 62, 4], [164, 118, 6], [222, 172, 8]]) {
+        cel(g, path(`M${-w} ${y}Q0 ${y + 34} ${w} ${y}L${w - 8} ${y + 18}Q0 ${y + 52} ${8 - w} ${y + 18}Z`), GOLD, DIM, 0, 8, 4);
+        for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, x = u * (w - 7), b = y + 17 * (1 - u * u); g.fillStyle = '#fff6e2'; g.fillRect(x - 3, b - 22, 6, 22); const f = 7 + Math.sin(t * 7 + i * 2 + y) * 1.5; glow(g, x, b - 30, 22, 'rgba(255,236,170,.9)'); g.fillStyle = '#fff3b8'; g.beginPath(); g.ellipse(x, b - 30, 4, f, 0, 0, TAU); g.fill(); g.fillStyle = '#ffe9c2'; g.beginPath(); g.moveTo(x, b + 22); g.lineTo(x + 5, b + 33); g.lineTo(x, b + 46); g.lineTo(x - 5, b + 33); g.fill(); }
+      }
+      g.restore();
+      // sàn diễn
+      g.fillStyle = '#2a0a22'; g.fillRect(0, 486, W, 114); g.fillStyle = '#6d2436'; g.fillRect(0, 486, W, 12);
+      // mặt nạ trắng
+      g.save(); g.translate(X, 424 + Math.sin(t * 1.3) * 6); g.rotate(-.16 + Math.sin(t * .7) * .03); g.scale(1.25, 1.25);
+      cel(g, path('M-92-34C-60-62-26-52 0-38C26-52 60-62 92-34C98 2 78 38 46 42C22 44 12 22 0 20C-12 22-22 44-46 42C-78 38-98 2-92-34Z'), '#fff', '#cfc6ea', 6, 8, 5);
+      g.fillStyle = INK; for (const m of [-1, 1]) { g.save(); g.scale(m, 1); g.fill(path('M16-4C30-24 58-26 72-10C62 8 32 12 16-4Z')); g.restore(); } g.restore();
+      // màn nhung hai bên, phía trên là diềm
+      for (const m of [0, 1]) { g.save(); if (m) { g.translate(W, 0); g.scale(-1, 1); } for (let i = 4; i >= 0; i--) { const s = Math.sin(t * .8 + i) * 3, a = i * 30 - 20; cel(g, path(`M${a} -10H${a + 46}C${a + 52} 180 ${a * .72 + 50 + s} 300 ${a * .5 + 34 + s} 372C${a * .62 + 46} 450 ${a * .8 + 52} 530 ${a * .9 + 50} 610H${a * .9 - 20}C${a * .8 - 20} 480 ${a * .5 - 10} 420 ${a * .5 - 10 + s} 372Z`), i % 2 ? '#d22a4c' : '#b81d41', '#7d1032', 9, 0, 4); } cel(g, path('M-20 356Q50 392 106 356L110 378Q50 416-20 380Z'), GOLD, DIM, 0, 6, 4); g.restore(); }
+      for (let x = X - Math.ceil(X / 120) * 120 - 60; x < W + 60; x += 120) { cel(g, path(`M${x} -12H${x + 120}V30Q${x + 60} 92 ${x} 30Z`), '#c9244a', '#7d1032', 0, 12, 5); g.strokeStyle = GOLD; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 3, 24); g.quadraticCurveTo(x + 60, 82, x + 117, 24); g.stroke(); }
+      const r = rng(31); for (let i = 0; i * 62 < W + 60; i++) rose(g, i * 62 + r() * 18, 566 + r() * 20, 36 + r() * 12, ...(i % 3 ? ['#f0355c', '#a3153c'] : ['#fff', '#d9c6f5']));
     },
     alice(g, W, t) {
       sky(g, W, '#ff9fc9', '#ffc8df', '#fff1f6'); const c = ['#fff', '#ffe9f3', '#f5b2d2']; cloud(g, W * .06, 330, 1.2, 81, c); cloud(g, W * .97, 340, 1.3, 82, c);

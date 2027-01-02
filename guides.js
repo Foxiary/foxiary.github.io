@@ -34,6 +34,8 @@ window.GUIDES = (() => {
     mono: { need: 'Bản PC ver.1.3.',
       swLink: 'https://drive.google.com/drive/folders/1hkwy_EJOSJwTnB6VVXb2C_-oiYqePWct?usp=sharing', 
       pc: ['Giải nén, chép hai thư mục `ゲームデータ` và `記念コンテンツ` vào thư mục game.', 'Khi Windows hỏi, chọn Replace the files in the destination.', 'Chạy `ゲームデータ\\MonochromeWizard.exe`. Không cần cài font.'], pcNote: 'Windows có thể cảnh báo file .exe vì file này đã được chỉnh sửa.' },
+    persona: { need: 'Bản PC ver.1.01. Game dành cho người từ 18 tuổi.',
+      pc: ['Thoát game, chép `PersonA.exe`, `PersonA.sce`, `PersonA.gsdb` và `PersonADF.K5` sang chỗ khác để dành.', 'Giải nén, chép mọi file vào thư mục game, chọn ghi đè.', 'Chạy `PersonA.exe`. Không cần cài font.'], pcNote: 'Muốn đổi bản Việt với bản Anh thì chép gói kia đè lên, save vẫn dùng được. Windows có thể cảnh báo file .exe vì file này đã được chỉnh sửa.' },
     virche: { need: 'Virche Evermore -ErroR Salvation- bản USA v0. Nếu game đã cài bản cập nhật thì gỡ bản cập nhật.',
       vols: [['-\u2060ErroR Salvation-', 'Đã có'], ['-\u2060EpiC:Lycoris-', 'Đang dịch']],
       sw: [merge, 'Khởi động vào Atmosphère rồi mở game.'],
