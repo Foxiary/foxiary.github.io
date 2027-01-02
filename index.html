@@ -74,22 +74,31 @@ h1{margin-top:clamp(20px,5vh,56px);word-spacing:.12em;font-size:clamp(2.5rem,6.2
 .work{min-height:100vh;padding-block:var(--space-20);overflow-x:clip} /* lớp hiệu ứng của bộ lọc rộng hơn nút, không để nó đẩy trang */
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-4) var(--space-8);margin-bottom:var(--space-8)}
 h2{font-size:clamp(2rem,4.4vw,3.5rem)}
-.find{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4)}
+.find{flex-grow:1;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4)}
 /* lề trái giữ gần 18px vì sakuga-input tính chỗ tung bụi theo lề đó; kính lúp nằm bên phải, gõ chữ thì nhường chỗ cho nút xoá */
 .find sakuga-input{flex:1 1 240px;width:240px;min-width:0;border-radius:999px;--sk-r:999px;--sk-sh:5px 6px 0 var(--shade)}
 .find sakuga-input::part(input){width:100%;height:46px;padding:0 16px;font:700 1rem/1.2 var(--font-body)}
 .find sakuga-input::part(input)::placeholder{color:var(--text-soft);opacity:1}
 .find sakuga-input::part(input):placeholder-shown{background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a4a' stroke-width='3.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") calc(100% - 14px) 50%/20px no-repeat}
 .find sakuga-input::part(input)::-webkit-search-cancel-button{appearance:none;width:18px;height:18px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%231d1a4a' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") 50%/contain no-repeat}
+.box{flex:1 1 240px;width:240px;min-width:0;display:flex}.picked{display:contents}
+.box.on{flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:46px;padding:4px 0 4px 10px;border:3.2px solid var(--line);border-radius:25px;background:var(--surface);box-shadow:5px 6px 0 var(--shade)}
+.find .box.on sakuga-input{flex:1 1 90px;width:90px;--sk-bw:0px;--sk-sh:none}.find .box.on sakuga-input::part(input):focus-visible{outline:0}
+.box.on:has(sakuga-input:focus){outline:3px solid var(--accent);outline-offset:3px}
+.find .box.on sakuga-input::part(input){height:30px;padding:0 14px 0 6px;background-color:transparent}
+.picked .tag{height:28px;padding-right:9px}
+.picked .tag::after{content:"";width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%231d1a4a' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") 50%/contain no-repeat}
 #none{font-weight:700;font-size:1.125rem}
 .page{display:grid;gap:var(--panel-gap)}
 .strip{display:flex}
-.panel{appearance:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative;flex:var(--f,1) 1 0;min-width:0;height:var(--panel-h);background:var(--line);clip-path:var(--clip);transition:opacity .25s,filter .25s}
+/* ô game: .go là nút mở, phủ kín ô; tag là nút riêng nằm trên */
+.go{appearance:none;position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:none;color:inherit;cursor:pointer}.go:focus-visible{outline:0}
+.panel{position:relative;flex:var(--f,1) 1 0;min-width:0;height:var(--panel-h);background:var(--line);clip-path:var(--clip);transition:opacity .25s,filter .25s}
 .panel+.panel{margin-left:calc(var(--panel-gap) - var(--panel-slant))}
 .panel .art{position:absolute;inset:var(--panel-line);clip-path:var(--clip);overflow:hidden}
 .panel canvas{width:100%;height:100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .panel .front{position:absolute;inset:0}.front{pointer-events:none}
-.panel:hover canvas,.panel:focus-visible canvas{transform:scale(1.07)}
+.panel:has(.go:is(:hover,:focus-visible)) canvas{transform:scale(1.07)}
 .strip .panel{--s:var(--panel-slant);--clip:polygon(var(--s) 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
 .strip .panel:first-child{--clip:polygon(0 0,100% 0,calc(100% - var(--s)) 100%,0 100%)}
 .strip .panel:last-child{--clip:polygon(var(--s) 0,100% 0,100% 100%,0 100%)}
@@ -100,27 +109,31 @@ h2{font-size:clamp(2rem,4.4vw,3.5rem)}
 .panel .cover{position:absolute;top:6%;right:calc(var(--panel-slant) + 14px);height:76%;width:auto;transform:rotate(3deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .strip:nth-child(even) .panel .cover{transform:rotate(-3deg)}
 .strip .panel:last-child .cover{right:26px}
-.strip .panel:hover .cover,.strip .panel:focus-visible .cover{transform:rotate(0) scale(1.05)}
+.strip .panel:has(.go:is(:hover,:focus-visible)) .cover{transform:rotate(0) scale(1.05)}
 .panel .fan{position:absolute;top:6%;height:76%;left:22px;right:calc(var(--panel-slant) + 18px);display:flex}
 .panel .fan.n2{left:26%}
 .fan span{flex:1 1 0;min-width:0;height:100%}.fan span:last-child{flex:none}
 .strip .panel .fan .cover{position:relative;inset:auto;height:100%;max-width:none}
 .strip .panel .fan span:nth-child(odd) .cover{transform:rotate(-2deg)}
-.strip .panel:is(:hover,:focus-visible) .fan span:nth-child(n) .cover{transform:translateY(-6px) rotate(0)}
+.strip .panel:has(.go:is(:hover,:focus-visible)) .fan span:nth-child(n) .cover{transform:translateY(-6px) rotate(0)}
 .four{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:300px}.four .cover{width:100%;transform:none;box-shadow:4px 5px 0 rgb(29 26 74 / .55)}
 .vols{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
 .vols li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--space-4);border:3px solid var(--line);border-radius:12px;padding:7px 13px}
 .vols .no{border-style:dashed;color:var(--text-soft)}
-.cap{position:absolute;left:18px;bottom:18px;max-width:calc(100% - var(--panel-slant) - 40px);background:var(--surface);border:3px solid var(--line);padding:8px 14px 9px}
+.cap{pointer-events:none;position:absolute;left:18px;bottom:18px;max-width:calc(100% - var(--panel-slant) - 40px);background:var(--surface);border:3px solid var(--line);padding:8px 14px 9px}
 .strip:nth-child(even) .panel:not(:first-child) .cap{left:calc(var(--panel-slant) + 14px)}
 .cap strong{display:block;font:400 clamp(.9375rem,1.35vw,1.1875rem)/1.35 var(--font-display)}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 3px}
 /* tag theo nhãn của sakuga-agent-status: ô vuông là nền tảng, chấm tròn là ngôn ngữ */
-.tags i{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 9px;border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--text);box-shadow:2px 3px 0 var(--shade);font:800 .8125rem/1 var(--font-body);white-space:nowrap}
-.tags i::before{content:"";width:10px;height:10px;border:2px solid var(--line);border-radius:50%}
-.tags .switch::before{border:0;border-radius:3px;background:var(--accent)}.tags .pc::before{border-radius:3px}.tags .vi::before{border:0;background:var(--lav-500)}
-.panel:hover .cap,.panel:focus-visible .cap{background:var(--accent)}
-.panel:focus-visible{outline:0}.panel:focus-visible .cap{outline:4px solid var(--line);outline-offset:3px}
+.tag{appearance:none;margin:0;pointer-events:auto;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 9px;border:2px solid var(--line);border-radius:99px;background:var(--surface);color:var(--text);box-shadow:2px 3px 0 var(--shade);font:800 .8125rem/1 var(--font-body);white-space:nowrap}
+.tag::before{content:"";width:10px;height:10px;border:2px solid;border-radius:50%}
+.tag.switch::before{border:0;border-radius:3px;background:var(--accent)}.tag.pc::before{border-radius:3px}.tag.vi::before{border:0;background:var(--lav-500)}
+.tags .tag::after{content:"";position:absolute;inset:-8px -5px} /* vùng chạm rộng hơn hình */
+.tag[aria-pressed=true]{background:var(--line);color:var(--surface)}
+.tag:active{transform:translate(2px,3px);box-shadow:none}
+@media (hover:hover){.tag:not([aria-pressed=true]):hover{background:var(--shade)}}
+.panel:has(.go:is(:hover,:focus-visible)) .cap{background:var(--accent)}
+.panel:has(.go:focus-visible) .cap{outline:4px solid var(--line);outline-offset:3px}
 .panel.off{opacity:.16;filter:grayscale(1)}
 
 /* hộp chi tiết */
@@ -241,7 +254,7 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
 </header>
 
 <main class="work wrap" id="du-an">
-  <div class="head"><h2>Chọn một game</h2><div class="find" role="search"><sakuga-input type="search" id="q" label="Tìm game theo tên" placeholder="Tìm tên game"></sakuga-input><sakuga-segmented id="filter" options="Tất cả,Tiếng Việt,Tiếng Anh"></sakuga-segmented></div></div>
+  <div class="head"><h2>Chọn một game</h2><div class="find" role="search"><div class="box" id="box"><span class="picked" id="picked" role="group" aria-label="Tag đang lọc"></span><sakuga-input type="search" id="q" label="Tìm game theo tên" placeholder="Tìm tên game"></sakuga-input></div><sakuga-segmented id="filter" options="Tất cả,Tiếng Việt,Tiếng Anh"></sakuga-segmented></div></div>
   <p id="none" role="status"></p>
   <div class="page" id="page"></div>
 </main>
@@ -319,12 +332,13 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
     ['persona', 1, 'PersonA -\u2060Opera-\u2060za no Kaijin-', V + ', ' + E, 'PC', 'PersonA-VI-EN', 'Ở Nhà hát Opera Paris, một kẻ giấu mặt gửi thư đe doạ niêm phong bằng sáp hình đầu lâu, và những chuyện kỳ bí cứ nối nhau xảy ra. Đúng lúc ấy Christine, cô gái mồ côi được một ân nhân không tên chu cấp, đậu buổi thử giọng và bước vào nhà hát. Từ đó cô bị cuốn vào bí mật của Bóng ma, và gặp lại cậu bạn thuở nhỏ từng hẹn cưới mình.']
   ]];
   const all = strips.flat();
-  // tag dưới tên game: nền tảng rồi ngôn ngữ
-  const tag = (t, say) => `<i class="${t.toLowerCase()}"${say ? ` role="img" aria-label="${say}"` : ''}>${t}</i>`;
-  const tags = p => `<span class="tags">${[...p[4].split(', ').map(t => tag(t)), p[3].includes(V) ? tag('VI', 'tiếng Việt') : '', p[3].includes(E) ? tag('EN', 'tiếng Anh') : ''].join(' ')}</span>`;
+  // tag dưới tên game: nền tảng rồi ngôn ngữ. Bấm vào thì lọc theo tag đó
+  const SAY = { VI: 'VI, tiếng Việt', EN: 'EN, tiếng Anh' }, tagsOf = p => [...p[4].split(', '), ...(p[3].includes(V) ? ['VI'] : []), ...(p[3].includes(E) ? ['EN'] : [])];
+  const tag = (t, attrs) => `<button class="tag ${t.toLowerCase()}" type="button" data-t="${t}" ${attrs}>${t}</button>`;
+  const tags = p => `<span class="tags">${tagsOf(p).map(t => tag(t, `aria-pressed="false" aria-label="${SAY[t] || t}: lọc theo tag này"`)).join('')}</span>`;
   const SETS = { hana: ['hana1', 'hana2', 'hana3', 'hana4'], virche: ['virche', 'virche2'] }; // nhiều game chung một ô
   const covers = s => SETS[s].map(n => `<span><img class="cover" src="covers/${n}.jpg" alt=""></span>`).join('');
-  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<button class="panel" type="button" aria-haspopup="dialog" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span><span class="cap"><strong>${p[2]}</strong>${tags(p)}</span></button>`).join('')}</div>`).join('');
+  $('page').innerHTML = strips.map(s => `<div class="strip">${s.map(p => `<div class="panel" style="--f:${p[1]}" data-i="${all.indexOf(p)}"><button class="go" type="button" aria-haspopup="dialog" aria-labelledby="t-${p[0]}"><span class="art"><canvas data-scene="${p[0]}" aria-hidden="true"></canvas>${p[0] === 'mono' ? '' : SETS[p[0]] ? `<span class="fan n${SETS[p[0]].length}">${covers(p[0])}</span>` : `<img class="cover" src="covers/${p[0]}.jpg" alt="">`}${FRONT[p[0]] ? `<canvas class="front" data-scene="${p[0]}" aria-hidden="true"></canvas>` : ''}</span></button><div class="cap"><strong id="t-${p[0]}">${p[2]}</strong>${tags(p)}</div></div>`).join('')}</div>`).join('');
 
   /* ---- vẽ cảnh: chỉ khung đang hiện, 12 hình mỗi giây */
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), seen = new Set();
@@ -426,7 +440,8 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   }
   let busy = false;
   $('page').addEventListener('click', e => {
-    const b = e.target.closest('.panel'); if (!b || busy) return;
+    const t = e.target.closest('.tag'); if (t) return pick(t.dataset.t, true);
+    const b = e.target.closest('.go')?.parentNode; if (!b || busy) return;
     const p = all[b.dataset.i];
     if (!fx || calm.matches) return open(p);
     busy = true;
@@ -579,19 +594,39 @@ footer .big{font:400 clamp(1.375rem,3.4vw,2.5rem)/1.3 var(--font-display);margin
   const keys = all.map(p => ({ has: words([p[2], p[4], p[5].replace(/-(vi|en)\b.*/i, ''), ...(window.GUIDES[p[0]]?.vols || []).map(v => v[0])].join(' ')), solid: solid(p[2]) }));
   const q = $('q'); let want = null;
   Object.assign(q.shadowRoot.querySelector('input'), { enterKeyHint: 'search', spellcheck: false }); // sakuga-input không nhận hai thuộc tính này
+  // tag đang lọc nằm trong thanh tìm kiếm: bấm × (hoặc Backspace khi chưa gõ gì) để bỏ
+  const picked = [], head = document.querySelector('.head');
+  function pick(t, fromGame) {
+    const i = picked.indexOf(t); i < 0 ? picked.push(t) : picked.splice(i, 1);
+    $('picked').innerHTML = picked.map(t => tag(t, `aria-label="Bỏ tag ${SAY[t] || t}"`)).join('');
+    $('box').classList.toggle('on', picked.length > 0);
+    document.querySelectorAll('.tags .tag').forEach(b => b.setAttribute('aria-pressed', picked.includes(b.dataset.t)));
+    sift();
+    const r = head.getBoundingClientRect(); // lọc xong mà thanh tìm kiếm nằm ngoài màn hình thì cuộn lên để thấy
+    if (fromGame && (r.top < 0 || r.bottom > innerHeight)) $('du-an').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+  $('picked').addEventListener('click', e => {
+    const b = e.target.closest('.tag'); if (!b) return;
+    pick(b.dataset.t); if (!e.detail) ($('picked').querySelector('.tag') || q).focus(); // bấm bằng bàn phím thì giữ con trỏ trong thanh tìm kiếm
+  });
   function sift() {
     const typed = words(q.value), run = solid(q.value); let found = 0;
     document.querySelectorAll('.panel').forEach(b => {
       const p = all[b.dataset.i], k = keys[b.dataset.i];
-      const on = (!want || p[3].includes(want)) && (typed.every(t => k.has.some(w => w.startsWith(t))) || k.solid.startsWith(run));
-      b.classList.toggle('off', !on); b.disabled = !on; found += on;
+      const on = (!want || p[3].includes(want)) && picked.every(t => tagsOf(p).includes(t)) && (typed.every(t => k.has.some(w => w.startsWith(t))) || k.solid.startsWith(run));
+      b.classList.toggle('off', !on); b.inert = !on; found += on;
     });
     document.querySelectorAll('.strip').forEach(s => { s.hidden = !s.querySelector('.panel:not(.off)'); });
-    $('none').textContent = found ? '' : `Không có game nào khớp với “${q.value.trim()}”${want ? ` trong mục ${want === V ? 'Tiếng Việt' : 'Tiếng Anh'}` : ''}.`;
+    const by = [q.value.trim() && `“${q.value.trim()}”`, ...picked, want && (want === V ? 'Tiếng Việt' : 'Tiếng Anh')].filter(Boolean);
+    $('none').textContent = found ? '' : `Không có game nào khớp với ${by.join(' + ')}.`;
   }
   q.addEventListener('input', sift);
   // Enter: nhảy tới game khớp đầu tiên, trên điện thoại thì bàn phím cũng đóng lại
-  q.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); document.querySelector('.panel:not(.off)')?.focus(); });
+  q.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Backspace' && !q.value && picked.length) pick(picked.at(-1));
+    if (e.key === 'Enter') { e.preventDefault(); document.querySelector('.panel:not(.off) .go')?.focus(); }
+  });
   // hộp thoại nằm trên cả trang nên lớp hiệu ứng phải vào trong hộp, đóng hộp thì trả lại
   const lift = to => { const c = document.querySelector('canvas.sakuga-fx'); if (c && c.parentNode !== to) to.append(c); };
   [dlg, sub].forEach(box => {
